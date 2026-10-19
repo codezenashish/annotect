@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+out/
+.next/
+.turbo/
+pnpm-lock.yaml
+package-lock.json
+*.min.js
+*.d.ts
+*.d.ts.map
