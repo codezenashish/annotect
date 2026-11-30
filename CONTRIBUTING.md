@@ -12,4 +12,4 @@ Follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues using t
 
 ## Development
 
-Follow the [README setup](README.md#run-the-demo), then use the [testing guide](docs/TESTING.md) to choose checks for the changed packages. Read the [architecture overview](docs/ARCHITECTURE.md) before changing package boundaries or data flow. Keep generated output, local tokens, and unrelated formatting out of contributions.
+Follow the [README setup](README.md#build-the-workspace), then use the [testing guide](docs/TESTING.md) to choose checks for the changed packages. Read the [architecture overview](docs/ARCHITECTURE.md) before changing package boundaries or data flow. Keep generated output, local tokens, and unrelated formatting out of contributions.

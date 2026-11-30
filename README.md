@@ -4,7 +4,7 @@ Visor adds an in-app development inspector to React apps. Open the floating tool
 
 PageProbe is in development. The packages are currently private workspace packages. Framework-independent embedding and AI-agent integration are on the [roadmap](docs/ROADMAP.md).
 
-## Run the demo
+## Build the workspace
 
 Use Node.js 22.12 or newer on a supported release line, pnpm 9.12.3, and a modern browser. From the repository root, install and build the workspace.
 
@@ -13,7 +13,9 @@ pnpm install
 pnpm build
 ```
 
-Start the demo and open the URL printed by Vite. The root dev task builds workspace dependencies before starting the example.
+## Run the local demo
+
+If you have the local demo fixture at `examples/react-vite`, start it and open the URL printed by Vite. The root dev task builds workspace dependencies before starting the example.
 
 ```sh
 pnpm dev

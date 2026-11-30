@@ -2,7 +2,7 @@
 
 ## React integration
 
-Import `PageProbe` from `@pageprobe/react` in a development-only client entry. Use your host's development flag to keep that entry out of production bundles. See the [Vite demo entry](../examples/react-vite/src/main.tsx) for a conditional import.
+Import `PageProbe` from `@pageprobe/react` in a development-only client entry. Use your host's development flag to keep that entry out of production bundles. In Vite, guard the conditional import with `import.meta.env.DEV`.
 
 The current browser adapter supports React 18 and newer through `react` and `react-dom` peer dependencies; the checked-in browser demo and automated browser suite use React 19. Install compatible React packages in the host application alongside `@pageprobe/react`. Keep the inspector in a client-only/development entry in SSR frameworks. `PageProbe` emits no inspector markup during server rendering and mounts after client hydration; `enabled={false}` renders only `children` and does not load the inspector in the Vite production demo. The workspace packages are currently private and are not installable from npm.
 

@@ -18,7 +18,7 @@ React host or Vite demo
 | [`packages/react`](../packages/react) | `@pageprobe/react`. React lifecycle integration, inspection gestures, and overlay UI. Re-exports the existing browser helpers from core. |
 | [`packages/cli`](../packages/cli) | `@pageprobe/cli`. The `pageprobe` command and Node HTTP bridge. Owns pairing, CORS, validation, and session storage. |
 | [`packages/protocol`](../packages/protocol) | `@pageprobe/protocol`. Wire types and constants shared by the core and CLI. |
-| [`examples/react-vite`](../examples/react-vite) | React and Vite integration demo. Its production build excludes the dev inspector and pairing flow. |
+| `examples/react-vite` | Optional local React and Vite demo. Its production build excludes the dev inspector and pairing flow. |
 | [`apps/web`](../apps/web) | Reserved for the future Next.js marketing site and documentation. |
 
 The React adapter depends on core, and core and the CLI both depend on the protocol. pnpm links the workspaces. Turborepo builds dependencies before development and type checking. TypeScript compiles the packages, and Vite bundles the demo.

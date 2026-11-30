@@ -1,5 +1,11 @@
 import fs from "node:fs";
+import path from "node:path";
 import { defineConfig } from "@playwright/test";
+
+const demoManifest = path.join(__dirname, "examples", "react-vite", "package.json");
+if (!fs.existsSync(demoManifest)) {
+  throw new Error("Browser tests require the local Visor demo at examples/react-vite. See docs/TESTING.md.");
+}
 
 const SYSTEM_CHROME_PATH = "/usr/bin/google-chrome-stable";
 const configuredExecutable = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?.trim();

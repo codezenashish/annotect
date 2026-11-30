@@ -70,3 +70,9 @@ blob-report/
 /.agents/
 /.codex/
 /skills-lock.json
+
+# Local audit reports and demo
+/PRODUCTION_AUDIT.md
+/PRODUCTION_FIX_PROGRESS.md
+/PRODUCTION_REAUDIT.md
+/examples/
