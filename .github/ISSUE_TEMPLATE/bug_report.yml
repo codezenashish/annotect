@@ -1,0 +1,28 @@
+name: Bug report
+description: Report unexpected PageProbe behavior.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For vulnerabilities, use the [security policy](https://github.com/codezenashish/visor/blob/main/SECURITY.md). Remove pairing tokens, private page content, and sensitive logs before submitting.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the commit, affected package, browser, Node version, and host framework where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Share the smallest reproducible case.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+      description: Include sanitized error output or screenshots if helpful.
+    validations:
+      required: true

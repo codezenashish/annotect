@@ -1,37 +1,54 @@
 # Dependencies
 node_modules/
 .pnpm-store/
+.pnp.*
 
 # Build & Bundler outputs
 dist/
 build/
 out/
 .next/
+.vercel/
+.vite/
 *.tsbuildinfo
 
 # Monorepo & Cache
 .turbo/
 .cache/
+.eslintcache
 
-# Logs
+# Logs & temporary files
 logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+*.tmp
+*.swp
+*.swo
 
 # Environment & Secrets
 .env
-.env*.local
-.env.development
-.env.test
-.env.production
+.env.*
+!.env.example
+!.env.*.example
+.npmrc
+.npmrc.local
+*.local.npmrc
+.netrc
+.aws/
+.ssh/
+credentials.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
 
 # System & OS Files
 .DS_Store
 Thumbs.db
-*.pem
 
 # IDE & Editor files
 .vscode/*
@@ -44,5 +61,12 @@ Thumbs.db
 # Testing & Coverage
 coverage/
 .nyc_output/
+playwright-report/
+test-results/
+playwright/.cache/
+playwright/.auth/
+blob-report/
 
-.agents
+/.agents/
+/.codex/
+/skills-lock.json

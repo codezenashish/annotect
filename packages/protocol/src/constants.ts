@@ -1,0 +1,9 @@
+export const DEFAULT_SERVER_PORT = 4141;
+export const MAX_CONSOLE_LOG_ENTRIES = 10;
+export const MAX_NETWORK_FAILURE_ENTRIES = 5;
+
+export const BRIDGE_HOST = "127.0.0.1";
+export const MAX_BRIDGE_BODY_BYTES = 32 * 1024;
+export const MAX_SNAPSHOT_TEXT_LENGTH = 200;
+export const MAX_DIAGNOSTIC_MESSAGE_LENGTH = 2048;
+export const MAX_DIAGNOSTIC_URL_LENGTH = 2048;
