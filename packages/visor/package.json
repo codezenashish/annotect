@@ -1,0 +1,21 @@
+{
+  "name": "visor",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "LICENSE"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint -c ../../eslint.config.mjs src",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": { "@visor/react": "workspace:*" },
+  "peerDependencies": { "react": ">=18.0.0", "react-dom": ">=18.0.0" }
+}

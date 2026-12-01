@@ -22,7 +22,7 @@ export const settingsStyles: string = `
     translate var(--pp-duration-normal) var(--pp-ease), visibility var(--pp-duration-normal);
 }
 
-.pp-settings-panel :is(div, section, header, footer, h2, h3, p, label, fieldset, legend, ul, li, dl, dt, dd, small, span, code, kbd) {
+.pp-settings-panel :is(div, section, header, footer, h2, h3, p, form, label, fieldset, legend, ul, li, dl, dt, dd, small, span, code, kbd) {
   box-sizing: border-box;
   letter-spacing: normal;
   text-transform: none;
@@ -309,21 +309,21 @@ export const settingsStyles: string = `
   border-top: 1px solid var(--pp-divider);
 }
 
-.pp-setting-textarea {
+.pp-setting-textarea, .pp-setting-input {
   box-sizing: border-box;
   width: 100%;
-  min-height: 76px;
   padding: 8px;
   border: 1px solid var(--pp-border);
   border-radius: var(--pp-radius-sm);
   background: var(--pp-bg);
   color: var(--pp-text);
   font: 400 12px/1.45 var(--pp-font-mono, monospace);
-  resize: vertical;
   cursor: text !important;
 }
 
-.pp-setting-textarea:focus-visible {
+.pp-setting-textarea { min-height: 76px; resize: vertical; }
+
+.pp-setting-textarea:focus-visible, .pp-setting-input:focus-visible {
   outline: 2px solid var(--pp-accent);
   outline-offset: 2px;
 }

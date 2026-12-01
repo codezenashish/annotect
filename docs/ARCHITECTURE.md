@@ -14,12 +14,14 @@ React host or Vite demo
 
 | Workspace | Responsibility and technology |
 | --- | --- |
-| [`packages/core`](../packages/core) | `@pageprobe/core`. Browser geometry, area selection, element snapshots, diagnostics, and the bridge client. Depends on the protocol and has no React dependency. |
-| [`packages/react`](../packages/react) | `@pageprobe/react`. React lifecycle integration, inspection gestures, and overlay UI. Re-exports the existing browser helpers from core. |
-| [`packages/cli`](../packages/cli) | `@pageprobe/cli`. The `pageprobe` command and Node HTTP bridge. Owns pairing, CORS, validation, and session storage. |
-| [`packages/protocol`](../packages/protocol) | `@pageprobe/protocol`. Wire types and constants shared by the core and CLI. |
+| [`packages/core`](../packages/core) | `@visor/core`. Browser geometry, area selection, element snapshots, diagnostics, and the bridge client. Depends on the protocol and has no React dependency. |
+| [`packages/react`](../packages/react) | `@visor/react`. React lifecycle integration, inspection gestures, and overlay UI. Re-exports the existing browser helpers from core. |
+| [`packages/cli`](../packages/cli) | `@visor/cli`. The `pageprobe` command and Node HTTP bridge. Owns pairing, CORS, validation, and session storage. |
+| [`packages/visor`](../packages/visor) | Local `visor` facade for the development-only React component. |
+| [`packages/visor-mcp`](../packages/visor-mcp) | Local stdio MCP command backed by the existing CLI bridge and its read-only snapshot API. |
+| [`packages/protocol`](../packages/protocol) | `@visor/protocol`. Wire types and constants shared by the core and CLI. |
 | `examples/react-vite` | Optional local React and Vite demo. Its production build excludes the dev inspector and pairing flow. |
-| [`apps/web`](../apps/web) | Reserved for the future Next.js marketing site and documentation. |
+| [`apps/web`](../apps/web) | Next.js App Router workspace for the marketing site. |
 
 The React adapter depends on core, and core and the CLI both depend on the protocol. pnpm links the workspaces. Turborepo builds dependencies before development and type checking. TypeScript compiles the packages, and Vite bundles the demo.
 

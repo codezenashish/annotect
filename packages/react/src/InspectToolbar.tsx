@@ -19,7 +19,7 @@ import {
 import { HugeiconsIcon, type HugeiconsIconProps } from "@hugeicons/react";
 import { motion } from "motion/react";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent as ReactKeyboardEvent, type MouseEventHandler, type Ref } from "react";
-import type { AnnotationRecord, AnnotationTargetState, InspectionDirection, LiveElementRegistry } from "@pageprobe/core";
+import type { AnnotationRecord, AnnotationTargetState, InspectionDirection, LiveElementRegistry } from "@visor/core";
 import { AnnotationPanel } from "./AnnotationPanel.js";
 import { ClearDialog } from "./ClearDialog.js";
 import { designTokens } from "./designTokens.js";
@@ -361,7 +361,7 @@ function InspectToolbarInner({
           top: topAnchored ? 8 : "auto",
           bottom: topAnchored ? "auto" : position?.bottom,
         }}
-        {...appearance} dir="ltr" role="group" aria-label="PageProbe">
+        {...appearance} dir="ltr" role="group" aria-label="Visor">
         {includeLocalStyles && <style>{toolbarStyles}</style>}
         <span className="pp-annotation-count" role="status">
           <span aria-hidden="true">{displayedCount}</span>
@@ -479,7 +479,7 @@ function InspectToolbarInner({
         <ToolbarButton
           icon={AiContentGenerator01Icon}
           expandedIcon={Cancel01Icon}
-          label={isExpanded ? "Collapse PageProbe toolbar" : "Open PageProbe toolbar"}
+          label={isExpanded ? "Collapse Visor toolbar" : "Open Visor toolbar"}
           expanded={isExpanded}
           controls={toolsId}
           buttonRef={launcher}

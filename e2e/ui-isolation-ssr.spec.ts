@@ -54,7 +54,7 @@ test.describe("Phase 06 UI isolation, SSR hydration, and Vite production exclusi
     });
     expect(lightDomTokenStyles).toBe(0);
 
-    const launcher = page.getByRole("button", { name: "Open PageProbe toolbar" });
+    const launcher = page.getByRole("button", { name: "Open Visor toolbar" });
     await expect(launcher).toBeVisible();
 
     const launcherIsolation = await launcher.evaluate((el) => {
@@ -114,7 +114,7 @@ test.describe("Phase 06 UI isolation, SSR hydration, and Vite production exclusi
   test("Shadow DOM pointer drag, focus preservation, keyboard shortcut restoration, and inspect exclusion work", async ({ page }) => {
     await page.goto("/");
 
-    const toolbar = page.locator('[role="group"][aria-label="PageProbe"]');
+    const toolbar = page.locator('[role="group"][aria-label="Visor"]');
     await expect(toolbar).toBeVisible();
     const beforeBox = await toolbar.boundingBox();
     expect(beforeBox).not.toBeNull();
@@ -205,13 +205,17 @@ test.describe("Phase 06 UI isolation, SSR hydration, and Vite production exclusi
     expect(enabledHtml).not.toContain("pp-inspect-toolbar");
     expect(enabledHtml).not.toContain("data-pageprobe-ui");
 
-    // Extract active Vite React dependency hash from running dev server so hydrateRoot shares the single React runtime.
+    // Let the fixture finish loading its optimized React dependencies before reading their URLs.
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Open Visor toolbar" })).toBeVisible();
     const pageProbeResponse = await page.request.get("/@fs" + path.join(process.cwd(), "packages", "react", "dist", "PageProbe.js"));
+    const demoResponse = await page.request.get("/src/main.tsx");
     expect(pageProbeResponse.ok()).toBe(true);
-    const pageProbeSource = await pageProbeResponse.text();
-    const versionMatch = pageProbeSource.match(/\/node_modules\/\.vite\/deps\/react\.js\?v=([a-zA-Z0-9_-]+)/);
-    expect(versionMatch, "Expected Vite prebundled react.js hash").not.toBeNull();
-    const depsVersion = versionMatch![1];
+    expect(demoResponse.ok()).toBe(true);
+    const reactUrl = (await pageProbeResponse.text()).match(/\/node_modules\/\.vite\/deps\/react\.js\?v=[a-zA-Z0-9_-]+/)?.[0];
+    const reactDomUrl = (await demoResponse.text()).match(/\/node_modules\/\.vite\/deps\/react-dom_client\.js\?v=[a-zA-Z0-9_-]+/)?.[0];
+    expect(reactUrl, "Expected Vite's optimized React module").toBeDefined();
+    expect(reactDomUrl, "Expected Vite's optimized React DOM client module").toBeDefined();
 
     const pageErrors: string[] = [];
     const consoleErrors: string[] = [];
@@ -244,8 +248,8 @@ test.describe("Phase 06 UI isolation, SSR hydration, and Vite production exclusi
   <body>
     <div id="ssr-root">${ssrMarkup}</div>
     <script type="module">
-      import React from "/node_modules/.vite/deps/react.js?v=${depsVersion}";
-      import ReactDomClient from "/node_modules/.vite/deps/react-dom_client.js?v=${depsVersion}";
+      import React from "${reactUrl}";
+      import ReactDomClient from "${reactDomUrl}";
       import { PageProbe } from "/@fs${path.join(process.cwd(), "packages", "react", "dist", "PageProbe.js")}";
 
       window.__hydrationDone = false;
@@ -273,7 +277,7 @@ test.describe("Phase 06 UI isolation, SSR hydration, and Vite production exclusi
     await page.goto("/__phase06-ssr-hydration?enabled=true");
     await page.waitForFunction(() => (window as unknown as { __hydrationDone?: boolean }).__hydrationDone === true);
     await expect(page.locator("#ssr-host h1")).toHaveText("Server Rendered App");
-    await expect(page.getByRole("button", { name: "Open PageProbe toolbar" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open Visor toolbar" })).toBeVisible();
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);
 

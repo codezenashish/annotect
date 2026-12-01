@@ -16,7 +16,7 @@ test("Chromium runtime profile: 2,500 nodes, pointer movement, scroll, and teard
     root.append(fragment);
     document.body.append(root);
   });
-  await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+  await page.getByRole("button", { name: "Open Visor toolbar" }).click();
   await expect(page.getByRole("button", { name: "Inspect", exact: true })).toHaveAttribute("aria-pressed", "true");
 
   const start = await page.evaluate(() => ({
@@ -45,6 +45,6 @@ test("Chromium runtime profile: 2,500 nodes, pointer movement, scroll, and teard
   expect(measured.elapsedMs).toBeGreaterThan(0);
 
   await page.evaluate(() => document.getElementById("visor-perf-fixture")?.remove());
-  await page.getByRole("button", { name: "Collapse PageProbe toolbar" }).click();
-  await expect(page.getByRole("button", { name: "Open PageProbe toolbar" })).toBeVisible();
+  await page.getByRole("button", { name: "Collapse Visor toolbar" }).click();
+  await expect(page.getByRole("button", { name: "Open Visor toolbar" })).toBeVisible();
 });

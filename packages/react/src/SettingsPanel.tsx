@@ -1,22 +1,11 @@
 import {
   Cancel01Icon,
-  Cursor01Icon,
-  Download01Icon,
-  File01Icon,
-  FloppyDiskIcon,
-  KeyboardIcon,
-  PaintBoardIcon,
-  PauseCircleIcon,
-  PlugIcon,
   RotateLeft01Icon,
-  ScanIcon,
-  Target01Icon,
 } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon, type HugeiconsIconProps } from "@hugeicons/react";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
-import { useCallback, useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
-import type { AnnotationRecord, AnnotationTargetState } from "@pageprobe/core";
-import { copyFeedbackToClipboard } from "@pageprobe/core";
+import { useCallback, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import type { AnnotationRecord, AnnotationTargetState } from "@visor/core";
 import {
   accentOptions,
   type ContextDetailLevel,
@@ -51,6 +40,7 @@ const cornerPresets: readonly { preset: ToolbarCornerPreset; label: string }[] =
 
 export interface ProbeIntegrations {
   bridgeConfigured: boolean;
+  controls?: ReactNode;
   consoleErrors: boolean;
   fetchFailures: boolean;
 }
@@ -103,35 +93,31 @@ interface SettingsPanelProps {
   onClose: (restoreFocus: boolean) => void;
 }
 
-function SettingsGroup({ title, label, icon, children }: {
+function SettingsGroup({ title, label, children }: {
   title: string;
   label?: string;
-  icon: HugeiconsIconProps["icon"];
   children: ReactNode;
 }) {
   return (
     <section className="pp-setting-group" aria-label={label ?? title}>
-      <h3><HugeiconsIcon icon={icon} aria-hidden="true" /><span title={title}>{title}</span></h3>
+      <h3>{title}</h3>
       <div className="pp-settings-card">{children}</div>
     </section>
   );
 }
 
-function SettingSwitch({ label, visibleLabel = label, description, checked, onChange }: {
+function SettingSwitch({ label, visibleLabel = label, checked, onChange }: {
   label: string;
   visibleLabel?: string;
-  description?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
 }) {
-  const descriptionId = useId();
   return (
     <button className="pp-setting-row pp-setting-switch" type="button" role="switch"
-      aria-checked={checked} aria-label={label} aria-describedby={description ? descriptionId : undefined}
+      aria-checked={checked} aria-label={label}
       onClick={() => onChange(!checked)}>
       <span className="pp-setting-copy">
         <span title={visibleLabel}>{visibleLabel}</span>
-        {description && <small id={descriptionId} title={description}>{description}</small>}
       </span>
       <span className="pp-switch-track" aria-hidden="true" />
     </button>
@@ -257,21 +243,10 @@ export function SettingsPanel({
     setFeedback({ tone: "success", message: "Settings imported and saved." });
   }, [onChange, onImportSettings]);
 
-  const handleCopySettingsJson = useCallback(async () => {
-    const payload = exportSettingsJson(preferences, { toolbarPosition, projectKey });
-    const result = await copyFeedbackToClipboard(payload);
-    if (result.ok) {
-      setFeedback({ tone: "success", message: "Settings JSON copied to clipboard." });
-      return;
-    }
-    setImportDraft(payload);
-    setFeedback({ tone: "error", message: "Clipboard unavailable. Settings JSON placed in the box below." });
-  }, [preferences, projectKey, toolbarPosition]);
-
   const handleDownloadSettingsJson = useCallback(() => {
     const payload = exportSettingsJson(preferences, { toolbarPosition, projectKey });
-    if (triggerJsonDownload(payload, "pageprobe-settings.json")) {
-      setFeedback({ tone: "success", message: "Downloaded pageprobe-settings.json." });
+    if (triggerJsonDownload(payload, "visor-settings.json")) {
+      setFeedback({ tone: "success", message: "Downloaded visor-settings.json." });
       return;
     }
     setFeedback({ tone: "error", message: "Settings file download is unavailable." });
@@ -307,13 +282,8 @@ export function SettingsPanel({
         transition={transition}
       >
         <header className="pp-settings-header">
-          <span className="pp-settings-logo" aria-hidden="true">
-            <HugeiconsIcon icon={ScanIcon} strokeWidth={1.75} />
-          </span>
-          <div className="pp-settings-brand">
-            <h2 id={`${id}-title`}>Visor <span className="pp-settings-sr-only">Settings</span></h2>
-            <span className="pp-version">Preferences · v{pageProbeVersion}</span>
-          </div>
+          <h2 id={`${id}-title`}>Visor <span className="pp-settings-sr-only">Settings</span></h2>
+          <span className="pp-version">v{pageProbeVersion}</span>
           <button type="button" className="pp-settings-close" aria-label="Close settings"
             onClick={() => onClose(true)}>
             <HugeiconsIcon icon={Cancel01Icon} strokeWidth={1.75} aria-hidden="true" />
@@ -352,17 +322,16 @@ export function SettingsPanel({
               {index === activeTab && (
                 index === 0 ? (
                   <>
-                    <SettingsGroup title="Inspection" icon={Cursor01Icon}>
-                      <SettingSwitch label="Hover outline" description="Highlight elements on hover"
+                    <SettingsGroup title="Inspection">
+                      <SettingSwitch label="Hover outline"
                         checked={preferences.showOutline}
                         onChange={(showOutline) => onChange({ ...preferences, showOutline })} />
-                      <SettingSwitch label="Element tooltip" description="Show dimensions and selectors"
+                      <SettingSwitch label="Element tooltip"
                         checked={preferences.showTooltip}
                         onChange={(showTooltip) => onChange({ ...preferences, showTooltip })} />
                       {onOutlinesVisibleChange && (
                         <SettingSwitch
                           label="Saved outlines"
-                          description="Display annotation markers"
                           checked={outlinesVisible}
                           onChange={onOutlinesVisibleChange}
                         />
@@ -403,81 +372,70 @@ export function SettingsPanel({
                         </div>
                       )}
                     </SettingsGroup>
-                    <SettingsGroup title="Shortcuts" icon={KeyboardIcon}>
-                      <div className="pp-setting-row">
-                        <label className="pp-setting-copy" htmlFor={`${id}-inspect-shortcut`}>
-                          <span>Toggle inspect</span>
-                          <small className="pp-settings-sr-only" id={`${id}-inspect-shortcut-desc`}>
-                            Global keyboard shortcut when not typing in an input.
-                          </small>
-                        </label>
-                        <select
-                          id={`${id}-inspect-shortcut`}
-                          className="pp-setting-select pp-shortcut-select"
-                          aria-describedby={`${id}-inspect-shortcut-desc`}
-                          value={activeShortcut}
-                          onChange={(event) => {
-                            const value = event.currentTarget.value as InspectShortcut;
-                            if (INSPECT_SHORTCUT_OPTIONS.some((option) => option.value === value)) {
-                              onChange({ ...preferences, inspectShortcut: value });
-                            }
-                          }}
-                        >
-                          {INSPECT_SHORTCUT_OPTIONS.map((option) => (
-                            <option key={option.value} value={option.value}>{option.label.replaceAll("+", " + ")}</option>
-                          ))}
-                        </select>
-                      </div>
-                      <dl className="pp-shortcut-list" aria-label="Keyboard shortcuts reference">
-                        <div className="pp-shortcut-item">
-                          <dt title="Cancel selection or close dialog">Cancel selection</dt>
-                          <dd><kbd className="pp-shortcut-key">Esc</kbd></dd>
+                    <details className="pp-settings-disclosure">
+                      <summary>Advanced inspection</summary>
+                      <SettingsGroup title="Shortcuts">
+                        <div className="pp-setting-row">
+                          <label className="pp-setting-copy" htmlFor={`${id}-inspect-shortcut`}>
+                            <span>Toggle inspect</span>
+                            <small className="pp-settings-sr-only" id={`${id}-inspect-shortcut-desc`}>
+                              Global keyboard shortcut when not typing in an input.
+                            </small>
+                          </label>
+                          <select
+                            id={`${id}-inspect-shortcut`}
+                            className="pp-setting-select pp-shortcut-select"
+                            aria-describedby={`${id}-inspect-shortcut-desc`}
+                            value={activeShortcut}
+                            onChange={(event) => {
+                              const value = event.currentTarget.value as InspectShortcut;
+                              if (INSPECT_SHORTCUT_OPTIONS.some((option) => option.value === value)) {
+                                onChange({ ...preferences, inspectShortcut: value });
+                              }
+                            }}
+                          >
+                            {INSPECT_SHORTCUT_OPTIONS.map((option) => (
+                              <option key={option.value} value={option.value}>{option.label.replaceAll("+", " + ")}</option>
+                            ))}
+                          </select>
                         </div>
-                        <div className="pp-shortcut-item">
-                          <dt>Undo annotation</dt>
-                          <dd><kbd className="pp-shortcut-key">Ctrl / ⌘ + Z</kbd></dd>
+                      </SettingsGroup>
+                      <SettingsGroup title="Animations">
+                        <div className="pp-setting-row">
+                          <label className="pp-setting-copy" htmlFor={`${id}-animation-scope`}>
+                            <span>Pause scope</span>
+                            <small className="pp-settings-sr-only" id={`${id}-animation-scope-desc`}>
+                              Pause the whole page or only the current selection.
+                            </small>
+                          </label>
+                          <select
+                            id={`${id}-animation-scope`}
+                            className="pp-setting-select"
+                            aria-describedby={`${id}-animation-scope-desc`}
+                            value={preferences.animationScope ?? "page"}
+                            onChange={(event) => {
+                              const value = event.currentTarget.value;
+                              if (value === "page" || value === "selection") {
+                                onChange({ ...preferences, animationScope: value });
+                              }
+                            }}
+                          >
+                            <option value="page">Whole page</option>
+                            <option value="selection">Selected element</option>
+                          </select>
                         </div>
-                        <div className="pp-shortcut-item">
-                          <dt title="Navigate targets or move launcher">Navigate elements</dt>
-                          <dd><kbd className="pp-shortcut-key" aria-label="Arrow keys">↑ ↓ ← →</kbd></dd>
-                        </div>
-                      </dl>
-                    </SettingsGroup>
-                    <SettingsGroup title="Animations" icon={PauseCircleIcon}>
-                      <div className="pp-setting-row">
-                        <label className="pp-setting-copy" htmlFor={`${id}-animation-scope`}>
-                          <span>Pause scope</span>
-                          <small className="pp-settings-sr-only" id={`${id}-animation-scope-desc`}>
-                            Pause the whole page or only the current selection.
-                          </small>
-                        </label>
-                        <select
-                          id={`${id}-animation-scope`}
-                          className="pp-setting-select"
-                          aria-describedby={`${id}-animation-scope-desc`}
-                          value={preferences.animationScope ?? "page"}
-                          onChange={(event) => {
-                            const value = event.currentTarget.value;
-                            if (value === "page" || value === "selection") {
-                              onChange({ ...preferences, animationScope: value });
-                            }
-                          }}
-                        >
-                          <option value="page">Whole page</option>
-                          <option value="selection">Selected element</option>
-                        </select>
-                      </div>
-                      <SettingSwitch
-                        label="Pause playing videos"
-                        visibleLabel="Pause videos"
-                        checked={preferences.pauseVideos ?? true}
-                        onChange={(pauseVideos) => onChange({ ...preferences, pauseVideos })}
-                      />
-                    </SettingsGroup>
+                        <SettingSwitch
+                          label="Pause playing videos"
+                          visibleLabel="Pause videos"
+                          checked={preferences.pauseVideos ?? true}
+                          onChange={(pauseVideos) => onChange({ ...preferences, pauseVideos })}
+                        />
+                      </SettingsGroup>
+                    </details>
                   </>
                 ) : index === 1 ? (
                   <>
-                    <SettingsGroup title="Colors" icon={PaintBoardIcon}>
+                    <SettingsGroup title="Colors">
                       <div className="pp-setting-row">
                         <label className="pp-setting-copy" htmlFor={`${id}-theme`}>Theme</label>
                         <select id={`${id}-theme`} aria-label="Theme" className="pp-theme-select" value={preferences.theme}
@@ -505,46 +463,49 @@ export function SettingsPanel({
                         </div>
                       </fieldset>
                     </SettingsGroup>
-                    <SettingsGroup title="Toolbar position" icon={Target01Icon}>
-                      <div className="pp-setting-stack">
-                        <span className="pp-setting-copy">
-                          <span>Anchor corner</span>
-                          <small title="Snap the floating toolbar to a corner or drag the launcher directly.">Snap the floating toolbar to a corner or drag the launcher directly.</small>
-                        </span>
-                        <div className="pp-corner-grid" role="group" aria-label="Toolbar corner presets">
-                          {cornerPresets.map(({ preset, label }) => {
-                            const isCurrent = activeToolbarCorner === preset;
-                            return (
-                              <button
-                                key={preset}
-                                type="button"
-                                className="pp-corner-btn"
-                                aria-pressed={isCurrent}
-                                data-active={isCurrent || undefined}
-                                disabled={!onToolbarCornerChange}
-                                onClick={() => onToolbarCornerChange?.(preset)}
-                              >
-                                {label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        <div className="pp-setting-actions">
-                          <button
-                            type="button"
-                            className="pp-setting-action-btn"
-                            disabled={!onResetToolbarPosition || (activeToolbarCorner === "bottom-right" && !toolbarPosition)}
-                            onClick={onResetToolbarPosition}
-                          >
-                            Reset position
-                          </button>
+                    <details className="pp-settings-disclosure">
+                      <summary>Toolbar position</summary>
+                      <div className="pp-settings-card">
+                        <div className="pp-setting-stack">
+                          <span className="pp-setting-copy">
+                            <span>Anchor corner</span>
+                            <small title="Snap the floating toolbar to a corner or drag the launcher directly.">Snap the floating toolbar to a corner or drag the launcher directly.</small>
+                          </span>
+                          <div className="pp-corner-grid" role="group" aria-label="Toolbar corner presets">
+                            {cornerPresets.map(({ preset, label }) => {
+                              const isCurrent = activeToolbarCorner === preset;
+                              return (
+                                <button
+                                  key={preset}
+                                  type="button"
+                                  className="pp-corner-btn"
+                                  aria-pressed={isCurrent}
+                                  data-active={isCurrent || undefined}
+                                  disabled={!onToolbarCornerChange}
+                                  onClick={() => onToolbarCornerChange?.(preset)}
+                                >
+                                  {label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <div className="pp-setting-actions">
+                            <button
+                              type="button"
+                              className="pp-setting-action-btn"
+                              disabled={!onResetToolbarPosition || (activeToolbarCorner === "bottom-right" && !toolbarPosition)}
+                              onClick={onResetToolbarPosition}
+                            >
+                              Reset position
+                            </button>
+                          </div>
                         </div>
                       </div>
-                    </SettingsGroup>
+                    </details>
                   </>
                 ) : (
                   <>
-                    <SettingsGroup title="Export" icon={Download01Icon}>
+                    <SettingsGroup title="Export">
                       <div className="pp-setting-row">
                         <label className="pp-setting-copy" htmlFor={`${id}-export-format`}>
                           <span>Format</span>
@@ -566,6 +527,27 @@ export function SettingsPanel({
                         >
                           <option value="markdown">Markdown</option>
                           <option value="json">JSON</option>
+                        </select>
+                      </div>
+                      <div className="pp-setting-row">
+                        <label className="pp-setting-copy" htmlFor={`${id}-export-detail`}>
+                          <span>Export detail</span>
+                          <small id={`${id}-export-detail-desc`}>Detailed adds relevant styles and a text preview.</small>
+                        </label>
+                        <select
+                          id={`${id}-export-detail`}
+                          className="pp-setting-select"
+                          aria-describedby={`${id}-export-detail-desc`}
+                          value={preferences.exportDetail ?? "compact"}
+                          onChange={(event) => {
+                            const value = event.currentTarget.value;
+                            if (value === "compact" || value === "detailed") {
+                              onChange({ ...preferences, exportDetail: value });
+                            }
+                          }}
+                        >
+                          <option value="compact">Compact</option>
+                          <option value="detailed">Detailed</option>
                         </select>
                       </div>
                       {(preferences.exportFormat ?? "markdown") === "markdown" && (
@@ -618,98 +600,85 @@ export function SettingsPanel({
                         </button>
                       </div>
                     </SettingsGroup>
-                    <SettingsGroup title="Settings JSON" icon={File01Icon}>
-                      <div className="pp-setting-row">
-                        <span className="pp-setting-copy">
-                          <span>Project scope</span>
-                          <small title="Preferences persist locally per project.">Preferences persist locally per project.</small>
-                        </span>
-                        <span className="pp-settings-scope-badge" title={projectLabel ?? "default"}>
-                          {projectLabel ?? "default"}
-                        </span>
-                      </div>
-                      <div className="pp-setting-stack">
-                        <div className="pp-setting-actions">
-                          <button
-                            type="button"
-                            className="pp-setting-action-btn"
-                            onClick={() => { void handleCopySettingsJson(); }}
-                          >
-                            Copy JSON
-                          </button>
-                          <button
-                            type="button"
-                            className="pp-setting-action-btn"
-                            onClick={handleDownloadSettingsJson}
-                          >
-                            Export JSON
-                          </button>
-                          <button
-                            type="button"
-                            className="pp-setting-action-btn"
-                            onClick={() => fileInput.current?.click()}
-                          >
-                            Import file
-                          </button>
-                          <input
-                            ref={fileInput}
-                            type="file"
-                            accept=".json,application/json"
-                            className="pp-settings-file-input"
-                            aria-label="Import settings JSON file"
-                            onChange={(event) => {
-                              const file = event.currentTarget.files?.[0];
-                              event.currentTarget.value = "";
-                              if (!file) return;
-                              if (file.size > MAX_SETTINGS_JSON_BYTES) {
-                                setFeedback({
-                                  tone: "error",
-                                  message: `Settings file exceeds the ${MAX_SETTINGS_JSON_BYTES} byte limit.`,
+                    <details className="pp-settings-disclosure">
+                      <summary>Settings backup</summary>
+                      <div className="pp-settings-card" role="group" aria-label="Settings JSON">
+                        <div className="pp-setting-stack">
+                          <div className="pp-setting-actions">
+                            <button
+                              type="button"
+                              className="pp-setting-action-btn"
+                              onClick={handleDownloadSettingsJson}
+                            >
+                              Export JSON
+                            </button>
+                            <button
+                              type="button"
+                              className="pp-setting-action-btn"
+                              onClick={() => fileInput.current?.click()}
+                            >
+                              Import file
+                            </button>
+                            <input
+                              ref={fileInput}
+                              type="file"
+                              accept=".json,application/json"
+                              className="pp-settings-file-input"
+                              aria-label="Import settings JSON file"
+                              onChange={(event) => {
+                                const file = event.currentTarget.files?.[0];
+                                event.currentTarget.value = "";
+                                if (!file) return;
+                                if (file.size > MAX_SETTINGS_JSON_BYTES) {
+                                  setFeedback({
+                                    tone: "error",
+                                    message: `Settings file exceeds the ${MAX_SETTINGS_JSON_BYTES} byte limit.`,
+                                  });
+                                  return;
+                                }
+                                void file.text().then(handleApplyImport, () => {
+                                  setFeedback({ tone: "error", message: "Could not read settings file." });
                                 });
-                                return;
-                              }
-                              void file.text().then(handleApplyImport, () => {
-                                setFeedback({ tone: "error", message: "Could not read settings file." });
-                              });
-                            }}
+                              }}
+                            />
+                          </div>
+                          <label className="pp-setting-copy" htmlFor={`${id}-import-json`}>
+                            <span>Import settings JSON</span>
+                            <small id={`${id}-import-json-desc`} title="Validated before applying; invalid JSON never overwrites current settings.">
+                              Validated before applying; invalid JSON never overwrites current settings.
+                            </small>
+                          </label>
+                          <textarea
+                            id={`${id}-import-json`}
+                            className="pp-setting-textarea"
+                            aria-describedby={`${id}-import-json-desc`}
+                            placeholder='{"schema":"pageprobe.settings","version":1,...}'
+                            rows={3}
+                            value={importDraft}
+                            onChange={(event) => setImportDraft(event.currentTarget.value)}
                           />
+                          <div className="pp-setting-actions">
+                            <button
+                              type="button"
+                              className="pp-setting-action-btn"
+                              onClick={() => handleApplyImport(importDraft)}
+                            >
+                              Apply JSON
+                            </button>
+                          </div>
+                          {feedback && (
+                            <p
+                              className="pp-settings-feedback"
+                              data-tone={feedback.tone}
+                              role={feedback.tone === "error" ? "alert" : "status"}
+                            >
+                              {feedback.message}
+                            </p>
+                          )}
                         </div>
-                        <label className="pp-setting-copy" htmlFor={`${id}-import-json`}>
-                          <span>Import settings JSON</span>
-                          <small id={`${id}-import-json-desc`} title="Validated before applying; invalid JSON never overwrites current settings.">
-                            Validated before applying; invalid JSON never overwrites current settings.
-                          </small>
-                        </label>
-                        <textarea
-                          id={`${id}-import-json`}
-                          className="pp-setting-textarea"
-                          aria-describedby={`${id}-import-json-desc`}
-                          placeholder='{"schema":"pageprobe.settings","version":1,...}'
-                          rows={3}
-                          value={importDraft}
-                          onChange={(event) => setImportDraft(event.currentTarget.value)}
-                        />
-                        <div className="pp-setting-actions">
-                          <button
-                            type="button"
-                            className="pp-setting-action-btn"
-                            onClick={() => handleApplyImport(importDraft)}
-                          >
-                            Apply JSON
-                          </button>
-                        </div>
-                        {feedback && (
-                          <p
-                            className="pp-settings-feedback"
-                            data-tone={feedback.tone}
-                            role={feedback.tone === "error" ? "alert" : "status"}
-                          >
-                            {feedback.message}
-                          </p>
-                        )}
                       </div>
-                    </SettingsGroup>
-                    <SettingsGroup title="Development bridge" icon={PlugIcon}>
+                    </details>
+                    <SettingsGroup title="Development bridge">
                       <IntegrationStatus label="Local bridge" active={integrations.bridgeConfigured}>
                         {integrations.bridgeConfigured ? "Configured" : "Not configured"}
                       </IntegrationStatus>
@@ -719,9 +688,10 @@ export function SettingsPanel({
                       <IntegrationStatus label="Failed requests" active={integrations.fetchFailures}>
                         {integrations.fetchFailures ? "On" : "Off"}
                       </IntegrationStatus>
+                      {integrations.controls}
                     </SettingsGroup>
                     {(sessionStatus || unresolvedAnnotations.length > 0 || onDeleteSession) && (
-                      <SettingsGroup title="Session" label="Session persistence" icon={FloppyDiskIcon}>
+                      <SettingsGroup title="Session" label="Session persistence">
                         {sessionStatus && (
                           <>
                             <IntegrationStatus

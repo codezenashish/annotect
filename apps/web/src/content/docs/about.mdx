@@ -1,0 +1,42 @@
+<DocSection id="about" title="About">
+
+Visor is a development inspector for React teams. Developers and design reviewers can point to the UI they want changed and attach a note with the context needed to find it again.
+
+<DocTopic id="architecture">
+
+### How it works
+
+<ol className="divide-y divide-border border-y border-border">
+  <li className="grid gap-1 py-3 sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-3">
+    <strong className="small-text font-semibold text-foreground">Inspect</strong>
+    <span className="small-text leading-relaxed">The React adapter mounts the toolbar and overlays after hydration.</span>
+  </li>
+  <li className="grid gap-1 py-3 sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-3">
+    <strong className="small-text font-semibold text-foreground">Annotate</strong>
+    <span className="small-text leading-relaxed">The browser core records the target, its geometry, and your note.</span>
+  </li>
+  <li className="grid gap-1 py-3 sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-3">
+    <strong className="small-text font-semibold text-foreground">Export</strong>
+    <span className="small-text leading-relaxed">Copy the feedback into your coding agent or download Markdown or JSON.</span>
+  </li>
+</ol>
+
+<SmallText>
+
+An optional loopback bridge receives element snapshots and opt-in diagnostics. Annotation comments stay in the browser until you export them.
+
+</SmallText>
+
+</DocTopic>
+
+<DocTopic id="limits">
+
+### Current limits
+
+- Visor’s React integration is available through the private workspace packages.
+- Component names require a component adapter. Visor displays **Unknown** when metadata is unavailable.
+- Inspection stays within the current document. Nested iframe contents, closed shadow root internals, and browser top-layer elements are outside its reach.
+
+</DocTopic>
+
+</DocSection>

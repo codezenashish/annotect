@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { memo, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { InspectionOutline } from "./InspectionOutline.js";
-import { describeElement, inspectionTargetAtPoint, inspectionTargetFromEvent, scrollClip, visibleBounds } from "@pageprobe/core";
+import { describeElement, inspectionTargetAtPoint, inspectionTargetFromEvent, scrollClip, visibleBounds } from "@visor/core";
 import { designTokens } from "./designTokens.js";
 import { useGeometryScheduler } from "./geometrySchedulerContext.js";
 import { hoverInspectorStyles, inspectCursorStyles } from "./hoverInspectorStyles.js";

@@ -42,7 +42,7 @@ export default defineConfig({
     { name: "webkit", use: { browserName: "webkit", viewport: { width: 1280, height: 800 } } },
   ],
   webServer: {
-    command: "pnpm --filter @pageprobe/example-react-vite exec vite --host 127.0.0.1 --port 5173 --strictPort",
+    command: "pnpm --filter @visor/example-react-vite exec vite --host 127.0.0.1 --port 5173 --strictPort",
     url: "http://127.0.0.1:5173",
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

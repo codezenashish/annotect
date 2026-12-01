@@ -13,7 +13,7 @@ function readJson(filePath) {
   return JSON.parse(readFileSync(filePath, "utf8"));
 }
 
-test("@pageprobe/cli manifest, executable bin, dist artifacts, and pack list stay clean", async () => {
+test("@visor/cli manifest, executable bin, dist artifacts, and pack list stay clean", async () => {
   const pkg = readJson(path.join(packageDir, "package.json"));
   assert.equal(pkg.private, true);
   assert.equal(pkg.license, "MIT");
@@ -39,7 +39,7 @@ test("@pageprobe/cli manifest, executable bin, dist artifacts, and pack list sta
   );
   for (const file of readdirSync(path.join(packageDir, "dist"))) {
     const stem = file.replace(/\.(d\.ts\.map|d\.ts|js\.map|js)$/, "");
-    assert.ok(srcStems.has(stem), `Unexpected orphan dist artifact in @pageprobe/cli: dist/${file}`);
+    assert.ok(srcStems.has(stem), `Unexpected orphan dist artifact in @visor/cli: dist/${file}`);
     if (file.endsWith(".map")) {
       const map = readJson(path.join(packageDir, "dist", file));
       assert.equal(map.sourcesContent, undefined, `Unexpected sourcesContent in dist/${file}`);
@@ -56,7 +56,7 @@ test("@pageprobe/cli manifest, executable bin, dist artifacts, and pack list sta
   for (const file of packedFiles) {
     assert.ok(
       file === "package.json" || file === "LICENSE" || file.startsWith("dist/"),
-      `Unexpected packed file in @pageprobe/cli: ${file}`,
+      `Unexpected packed file in @visor/cli: ${file}`,
     );
   }
 });

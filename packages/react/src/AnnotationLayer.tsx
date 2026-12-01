@@ -16,7 +16,7 @@ import {
   type ComponentHierarchyAdapter,
   type DomHierarchyNode,
   type LiveElementRegistry,
-} from "@pageprobe/core";
+} from "@visor/core";
 import type { AnnotationPriority } from "./annotationTypes.js";
 import type { InspectionSelection } from "./inspectionSelection.js";
 import { annotationStyles } from "./annotationStyles.js";

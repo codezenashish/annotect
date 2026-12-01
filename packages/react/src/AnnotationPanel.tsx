@@ -6,7 +6,7 @@ import {
   type AnnotationRecord,
   type AnnotationTargetState,
   type LiveElementRegistry,
-} from "@pageprobe/core";
+} from "@visor/core";
 import { useGeometryScheduler } from "./geometrySchedulerContext.js";
 import type { ProbeAppearance } from "./pageProbeAppearance.js";
 import { settingsStyles } from "./settingsStyles.js";

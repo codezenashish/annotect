@@ -7,7 +7,7 @@ import type {
   DomHierarchyNode,
   ElementHierarchySnapshot,
   readElementDetails,
-} from "@pageprobe/core";
+} from "@visor/core";
 import { ElementHierarchyView } from "./ElementHierarchyView.js";
 import {
   computePopoverHorizontalLayout,

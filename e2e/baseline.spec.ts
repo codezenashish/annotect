@@ -79,7 +79,7 @@ test.describe("Visor baseline regression suite", () => {
       document.body.appendChild(spinner);
     });
 
-    await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
     const pauseButton = page.getByRole("button", { name: "Pause website animations" });
     await pauseButton.click();
 
@@ -112,7 +112,7 @@ test.describe("Visor baseline regression suite", () => {
       document.head.appendChild(style);
     });
 
-    await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
     const inspectButton = page.getByRole("button", { name: "Inspect", exact: true });
     await expect(inspectButton).toBeVisible();
 
@@ -130,32 +130,33 @@ test.describe("Visor baseline regression suite", () => {
 
   test("Top-left corner preset stays anchored within 2px on collapse and re-expand (BUG-03)", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
     await page.getByRole("button", { name: "Settings" }).click();
     await page.getByRole("tab", { name: "Appearance" }).click();
+    await page.getByText("Toolbar position", { exact: true }).click();
     await page.getByRole("button", { name: "Top left" }).click();
     await page.getByRole("button", { name: "Close settings" }).click();
     await page.waitForTimeout(350);
 
-    const toolbar = page.locator('[role="group"][aria-label="PageProbe"]');
+    const toolbar = page.locator('[role="group"][aria-label="Visor"]');
     const expandedBox = await toolbar.boundingBox();
     expect(expandedBox).not.toBeNull();
 
-    await page.getByRole("button", { name: "Collapse PageProbe toolbar" }).click();
+    await page.getByRole("button", { name: "Collapse Visor toolbar" }).click();
     await page.waitForTimeout(350);
 
     const collapsedBox = await toolbar.boundingBox();
     expect(collapsedBox).not.toBeNull();
     expect(Math.abs(collapsedBox!.x - expandedBox!.x)).toBeLessThanOrEqual(2);
-    await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
     await page.waitForTimeout(350);
     const reExpandedBox = await toolbar.boundingBox();
     expect(reExpandedBox).not.toBeNull();
     expect(Math.abs(reExpandedBox!.x - expandedBox!.x)).toBeLessThanOrEqual(2);
     await page.reload();
-    await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
     await page.waitForTimeout(350);
-    const reloadedBox = await page.locator('[role="group"][aria-label="PageProbe"]').boundingBox();
+    const reloadedBox = await page.locator('[role="group"][aria-label="Visor"]').boundingBox();
     expect(reloadedBox).not.toBeNull();
     expect(Math.abs(reloadedBox!.x - expandedBox!.x)).toBeLessThanOrEqual(2);
   });
@@ -163,12 +164,13 @@ test.describe("Visor baseline regression suite", () => {
   test("All toolbar corner presets remain anchored across viewport resize", async ({ page }) => {
     for (const corner of ["Top left", "Top right", "Bottom left", "Bottom right"]) {
       await page.goto("/");
-      await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+      await page.getByRole("button", { name: "Open Visor toolbar" }).click();
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await page.getByRole("tab", { name: "Appearance" }).click();
+      await page.getByText("Toolbar position", { exact: true }).click();
       await page.getByRole("button", { name: corner, exact: true }).click();
       await page.waitForTimeout(80);
-      const toolbar = page.locator('[role="group"][aria-label="PageProbe"]');
+      const toolbar = page.locator('[role="group"][aria-label="Visor"]');
       const box = await toolbar.boundingBox();
       expect(box).not.toBeNull();
       const { width, height } = page.viewportSize()!;
@@ -188,7 +190,7 @@ test.describe("Visor baseline regression suite", () => {
 
   test("Space exits Inspect and Ctrl+Z undoes with Inspect off (BUG-06)", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
     const inspectButton = page.getByRole("button", { name: "Inspect", exact: true });
     if ((await inspectButton.getAttribute("aria-pressed")) !== "true") await inspectButton.click();
     await expect(inspectButton).toHaveAttribute("aria-pressed", "true");
@@ -212,7 +214,7 @@ test.describe("Visor baseline regression suite", () => {
 
   test("Annotation lifecycle, session persistence across reload, and Delete session", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
     const inspectButton = page.getByRole("button", { name: "Inspect", exact: true });
     if ((await inspectButton.getAttribute("aria-pressed")) !== "true") {
       await inspectButton.click();
@@ -230,7 +232,7 @@ test.describe("Visor baseline regression suite", () => {
     await page.reload();
     await expect(page.locator(".pp-annotation-count")).toContainText("1");
 
-    await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
     await page.getByRole("button", { name: "Settings" }).click();
     await page.getByRole("tab", { name: "Integrations" }).click();
     await page.getByRole("button", { name: "Delete session" }).click();
@@ -239,6 +241,45 @@ test.describe("Visor baseline regression suite", () => {
     await expect(page.locator(".pp-annotation-count")).toContainText("0");
     await page.reload();
     await expect(page.locator(".pp-annotation-count")).toContainText("0");
+  });
+
+  test("copies compact and detailed feedback from the same saved annotation", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText(text: string) {
+            document.body.dataset.copiedFeedback = text;
+            return Promise.resolve();
+          },
+        },
+      });
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+    const inspect = page.getByRole("button", { name: "Inspect", exact: true });
+    if ((await inspect.getAttribute("aria-pressed")) !== "true") await inspect.click();
+
+    await page.getByRole("button", { name: "Inspectable button" }).click();
+    await page.locator(".pp-annotation-popover textarea").fill("Make the button easier to scan.");
+    await page.locator("button.pp-annotation-submit").click();
+    await page.getByRole("button", { name: "Copy Prompt" }).click();
+
+    const copiedFeedback = () => page.locator("body").getAttribute("data-copied-feedback");
+    await expect.poll(copiedFeedback).toContain("Make the button easier to scan.");
+    const compact = await copiedFeedback();
+    expect(compact).toContain("viewport:");
+    expect(compact).not.toContain("Text preview:");
+    expect(compact).not.toContain("PageProbe");
+
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("tab", { name: "Integrations" }).click();
+    await page.getByLabel("Export detail").selectOption("detailed");
+    await page.getByRole("button", { name: "Copy all", exact: true }).click();
+    await expect.poll(copiedFeedback).toContain('Text preview: `"Inspectable button"`');
+    const detailed = await copiedFeedback();
+    expect(detailed).toContain("Make the button easier to scan.");
+    expect(detailed?.match(/ID: `[^`]+`/)?.[0]).toBe(compact?.match(/ID: `[^`]+`/)?.[0]);
+    expect((detailed ?? "").length).toBeGreaterThan((compact ?? "").length);
   });
 
   test("Bridge pairing, diagnostics capture, and unauthenticated read rejection", async ({ page, request }) => {
@@ -251,7 +292,7 @@ test.describe("Visor baseline regression suite", () => {
 
       await page.getByLabel("Send console errors and failed requests").check();
 
-      await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+      await page.getByRole("button", { name: "Open Visor toolbar" }).click();
       await page.getByRole("button", { name: "Inspectable button" }).click();
       await page.locator(".pp-annotation-popover textarea").fill("Bridge sync item");
       await page.locator("button.pp-annotation-submit").click();
@@ -295,15 +336,15 @@ test.describe("Visor baseline regression suite", () => {
   test("Mobile viewport (375x667) expanded toolbar fits within viewport without clipped controls", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/");
-    await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
     await page.waitForTimeout(350);
 
     const geometry = await page.evaluate(() => {
       const findToolbar = (): Element | null => {
-        const direct = document.querySelector('[role="group"][aria-label="PageProbe"]');
+        const direct = document.querySelector('[role="group"][aria-label="Visor"]');
         if (direct) return direct;
         for (const host of document.querySelectorAll(".pp-overlay-host")) {
-          const found = host.shadowRoot?.querySelector('[role="group"][aria-label="PageProbe"]');
+          const found = host.shadowRoot?.querySelector('[role="group"][aria-label="Visor"]');
           if (found) return found;
         }
         return null;
@@ -337,12 +378,13 @@ test.describe("Visor baseline regression suite", () => {
 
   test("Settings close hides its wrapper and integration hints wrap", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
     await page.getByRole("button", { name: "Settings" }).click();
     const panel = page.locator(".pp-preferences-panel");
     await expect(panel).toBeVisible();
     await page.getByRole("tab", { name: "Integrations" }).click();
-    const hintsFit = await panel.locator(".pp-setting-copy > small").evaluateAll((items) => items.every((item) => {
+    await page.getByText("Settings backup", { exact: true }).click();
+    const hintsFit = await panel.locator(".pp-setting-copy > small:visible").evaluateAll((items) => items.length > 0 && items.every((item) => {
       const style = getComputedStyle(item);
       return style.whiteSpace !== "nowrap" && item.scrollWidth <= item.clientWidth + 1;
     }));

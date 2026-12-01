@@ -13,7 +13,7 @@ async function ensureInspectOn(scope: Page | Locator) {
 }
 
 async function openToolbarAndEnsureInspect(scope: Page | Locator) {
-  await scope.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+  await scope.getByRole("button", { name: "Open Visor toolbar" }).click();
   await ensureInspectOn(scope);
 }
 
@@ -126,7 +126,7 @@ test.describe("Phase 04 — Annotation state, BUG-05 refKey collisions, and sess
     await expect(page.locator(".pp-annotation-count")).toContainText("1");
 
     await page.reload();
-    await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
     await expect(page.locator(".pp-annotation-count")).toContainText("1");
     await page.getByRole("button", { name: "Panel" }).click();
     await expect(page.getByRole("list", { name: "Saved annotations" }).locator(".pp-panel-item-comment", { hasText: "Updated replacement note" })).toBeVisible();
@@ -159,7 +159,7 @@ test.describe("Phase 04 — Annotation state, BUG-05 refKey collisions, and sess
     await expect(page.locator(".pp-annotation-count")).toContainText("1");
 
     await page.reload();
-    await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
     await expect(page.locator(".pp-annotation-count")).toContainText("1");
     await page.getByRole("button", { name: "Panel" }).click();
     await expect(page.getByText("Hero Actions Group")).toBeVisible();
@@ -244,7 +244,7 @@ test.describe("Phase 04 — Annotation state, BUG-05 refKey collisions, and sess
     page.on("pageerror", (error) => pageErrors.push(error.message));
 
     await page.goto("/");
-    await expect(page.locator('[role="group"][aria-label="PageProbe"]')).toHaveCount(1);
+    await expect(page.locator('[role="group"][aria-label="Visor"]')).toHaveCount(1);
     await page.evaluate(() => {
       window.localStorage.clear();
       window.sessionStorage.clear();
@@ -305,7 +305,7 @@ test.describe("Phase 04 — Annotation state, BUG-05 refKey collisions, and sess
     }, REACT_ENTRY_FS_URL);
     expect(mounted).toBe(true);
 
-    const scopedHost = page.locator('[role="group"][aria-label="PageProbe"]').nth(1);
+    const scopedHost = page.locator('[role="group"][aria-label="Visor"]').nth(1);
     await expect(scopedHost).toBeVisible();
     await openToolbarAndEnsureInspect(scopedHost);
     await page.locator("#project-switch-target").click();

@@ -1,6 +1,7 @@
-import type { ElementSnapshot } from "@pageprobe/protocol";
+import type { ElementSnapshot } from "@visor/protocol";
 import { isPrivateElement } from "./elementSnapshot.js";
 import { describeElement } from "./inspectionGeometry.js";
+import type { ComponentSourceMetadata } from "./hierarchy.js";
 import type { RelativeSelectionRect } from "./inspectionSelection.js";
 export type { RelativeSelectionRect };
 
@@ -30,6 +31,7 @@ export interface AnnotationElementReference {
   readonly label: string;
   readonly locator: ElementLocator;
   readonly snapshot?: ElementSnapshot;
+  readonly component?: ComponentSourceMetadata;
   readonly relativeRect?: RelativeSelectionRect;
 }
 
@@ -125,7 +127,7 @@ export interface LiveElementRegistry {
   register(element: Element): string;
   createElementReference(
     element: Element,
-    options?: { snapshot?: ElementSnapshot; relativeRect?: RelativeSelectionRect },
+    options?: Pick<AnnotationElementReference, "snapshot" | "relativeRect" | "component">,
   ): AnnotationElementReference;
   seedAnnotations(annotations: readonly Pick<AnnotationRecord, "elements">[]): void;
   resolve(reference: Pick<AnnotationElementReference, "refKey" | "locator" | "snapshot">): Element | null;
@@ -162,54 +164,71 @@ function escapeCssIdentifier(value: string): string {
   return value.replace(/[^a-zA-Z0-9_-]/g, (char) => `\\${char}`);
 }
 
-function isUniqueSelector(root: ParentNode, selector: string): boolean {
-  if (typeof root.querySelectorAll !== "function") return false;
+function isUniqueSelector(root: ParentNode, selector: string, target: Element): boolean {
   try {
-    return root.querySelectorAll(selector).length === 1;
+    const matches = root.querySelectorAll(selector);
+    return matches.length === 1 && matches[0] === target;
   } catch {
     return false;
   }
 }
 
+const stableSelectorValue = /^[a-z_][a-z0-9_-]{0,79}$/i;
+const generatedIdentifier = /(?:^|[-_])(?:css|sc|jsx|react-aria)[-_]|[a-f0-9]{8,}|\d{5,}/i;
+const sensitiveIdentifier = /password|passwd|secret|token|api[-_]?key|auth|cookie|session/i;
+const testAttributes = ["data-testid", "data-test", "data-cy"];
+
+function isStableSelectorValue(value: string | null | undefined): value is string {
+  return Boolean(value && stableSelectorValue.test(value) &&
+    !generatedIdentifier.test(value) && !sensitiveIdentifier.test(value));
+}
+
+function stableSelector(element: Element, tag: string, root: ParentNode): string | undefined {
+  const candidates: string[] = [];
+  if (isStableSelectorValue(element.id)) {
+    candidates.push(`#${escapeCssIdentifier(element.id)}`);
+  }
+  for (const attribute of testAttributes) {
+    const value = element.getAttribute?.(attribute);
+    if (isStableSelectorValue(value)) {
+      candidates.push(`[${attribute}="${value}"]`);
+    }
+  }
+  for (const className of (element.getAttribute?.("class") ?? "").split(/\s+/).slice(0, 5)) {
+    if (isStableSelectorValue(className)) {
+      candidates.push(`${tag}.${escapeCssIdentifier(className)}`);
+    }
+  }
+  return candidates.find((candidate) => isUniqueSelector(root, candidate, element));
+}
+
 function buildSelectorWithinRoot(element: Element, root: ParentNode, privateElement: boolean): string {
   const segments: string[] = [];
   let current: Element | null = element;
+  let structuralFallback: string | undefined;
 
   while (current) {
-    const tag = escapeCssIdentifier(current.localName.toLowerCase());
-    if (current === element && !privateElement && current.id) {
-      const idSelector = `#${escapeCssIdentifier(current.id)}`;
-      if (isUniqueSelector(root, idSelector)) {
-        segments.unshift(idSelector);
-        break;
-      }
+    const target: Element = current;
+    const tag = escapeCssIdentifier(target.localName.toLowerCase());
+    if (!(target === element && privateElement) && !isPrivateElement(target)) {
+      // Ancestor anchors must themselves be unique before adding the target path.
+      const anchor = stableSelector(target, tag, root);
+      if (anchor) return [anchor, ...segments].join(" > ");
     }
-    if (current !== element && !isPrivateElement(current) && current.id) {
-      const idSelector = `#${escapeCssIdentifier(current.id)}`;
-      if (isUniqueSelector(root, idSelector)) {
-        segments.unshift(idSelector);
-        break;
-      }
-    }
-
-    const parent: Element | null = current.parentElement;
-    if (!parent) {
-      segments.unshift(tag);
-      break;
-    }
-
-    const siblings = Array.from(parent.children ?? []).filter(
-      (sibling) => sibling.localName === current!.localName,
+    const parent: Element | null = target.parentElement;
+    const siblings = Array.from(parent?.children ?? root.children ?? []).filter(
+      (sibling) => sibling.localName === target.localName,
     );
-    const index = siblings.indexOf(current);
-    const segment = siblings.length > 1 && index >= 0 ? `${tag}:nth-of-type(${index + 1})` : tag;
-    segments.unshift(segment);
+    const index = siblings.indexOf(target);
+    segments.unshift(siblings.length > 1 && index >= 0 ? `${tag}:nth-of-type(${index + 1})` : tag);
 
-    if (parent === (root as unknown as Element) || parent.localName === "html") break;
+    const selector = segments.join(" > ");
+    if (!structuralFallback && isUniqueSelector(root, selector, element)) structuralFallback = selector;
+    if (parent === (root as unknown as Element)) break;
     current = parent;
   }
 
-  return segments.join(" > ");
+  return structuralFallback ?? segments.join(" > ");
 }
 
 /** Builds a serializable CSS locator (with open shadow-root host path) for an element. */
@@ -457,7 +476,7 @@ export function createLiveElementRegistry(options: LiveElementRegistryOptions = 
 
   function createElementReference(
     element: Element,
-    options?: { snapshot?: ElementSnapshot; relativeRect?: RelativeSelectionRect },
+    options?: Pick<AnnotationElementReference, "snapshot" | "relativeRect" | "component">,
   ): AnnotationElementReference {
     const refKey = register(element);
     const label = describeElement(element);
@@ -469,6 +488,7 @@ export function createLiveElementRegistry(options: LiveElementRegistryOptions = 
       refKey,
       label,
       locator,
+      ...(options?.component ? { component: options.component } : {}),
       ...(options?.snapshot ? { snapshot: options.snapshot } : {}),
       ...(options?.relativeRect ? { relativeRect: options.relativeRect } : {}),
     };
@@ -662,10 +682,16 @@ function cloneElementReference(
           computedStyles: reference.snapshot.computedStyles ? { ...reference.snapshot.computedStyles } : {},
         }
     : undefined;
+  const component = reference.component && {
+    ...(reference.component.name !== undefined ? { name: reference.component.name } : {}),
+    ...(reference.component.sourceFile !== undefined ? { sourceFile: reference.component.sourceFile } : {}),
+    ...(reference.component.sourceLine !== undefined ? { sourceLine: reference.component.sourceLine } : {}),
+  };
   const cloned: AnnotationElementReference = {
     refKey: reference.refKey,
     label: reference.label,
     locator: cloneLocator(reference.locator, freeze),
+    ...(component ? { component: freeze ? Object.freeze(component) : component } : {}),
     ...(snapshot ? { snapshot } : {}),
     ...(reference.relativeRect ? { relativeRect: cloneRelativeRect(reference.relativeRect, freeze) } : {}),
   };
@@ -737,6 +763,12 @@ function validateSerializedElementReference(value: unknown): AnnotationElementRe
   if (!isPlainRecord(value)) throw new Error("Invalid annotation element reference.");
   if (typeof value.refKey !== "string" || !value.refKey) throw new Error("Invalid element refKey.");
   if (typeof value.label !== "string" || !value.label) throw new Error("Invalid element label.");
+  if (value.component !== undefined && (
+    !isPlainRecord(value.component) ||
+    (value.component.name !== undefined && typeof value.component.name !== "string") ||
+    (value.component.sourceFile !== undefined && typeof value.component.sourceFile !== "string") ||
+    (value.component.sourceLine !== undefined && typeof value.component.sourceLine !== "number")
+  )) throw new Error("Invalid annotation component metadata.");
   if (!isPlainRecord(value.locator)) throw new Error("Invalid element locator.");
   if (typeof value.locator.selector !== "string" || !value.locator.selector) {
     throw new Error("Invalid element locator selector.");

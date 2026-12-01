@@ -644,3 +644,20 @@ test("parseSerializedAnnotations validates snapshot geometry and styles defensiv
     }),
   );
 });
+
+test("chooses a unique test attribute over generated IDs and positional selectors", () => {
+  const button = createMockElement("button", { id: ":r1:", attributes: { "data-testid": "save-action", class: "css-abcd" } });
+  const duplicate = createMockElement("button", { attributes: { "data-testid": "save-action", class: "css-abcd" } });
+  const section = createMockElement("section", { id: "actions", children: [button, duplicate] });
+  const matches = new Map([
+    ['[data-testid="save-action"]', [button]],
+    ["#actions", [section]],
+    ["section > button:nth-of-type(1)", [button]],
+  ]);
+  const ownerDocument = { querySelectorAll: (selector) => matches.get(selector) ?? [] };
+  for (const element of [button, duplicate, section]) element.ownerDocument = ownerDocument;
+
+  assert.equal(createElementLocator(button).selector, '[data-testid="save-action"]');
+  matches.set('[data-testid="save-action"]', [button, duplicate]);
+  assert.equal(createElementLocator(button).selector, "#actions > button:nth-of-type(1)");
+});

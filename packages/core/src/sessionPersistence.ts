@@ -1,4 +1,4 @@
-import { MAX_SNAPSHOT_TEXT_LENGTH, type ElementSnapshot } from "@pageprobe/protocol";
+import { MAX_SNAPSHOT_TEXT_LENGTH, type ElementSnapshot } from "@visor/protocol";
 import {
   ANNOTATION_SCHEMA_VERSION,
   parseSerializedAnnotations,
@@ -10,7 +10,7 @@ import {
   type RelativeSelectionRect,
   type SerializedAnnotationStore,
 } from "./annotations.js";
-import { isSensitiveReference, redactSensitiveText } from "./feedbackExport.js";
+import { isSensitiveReference, redactSensitiveText, sanitizeComponentMetadata } from "./feedbackExport.js";
 
 export const SESSION_PERSISTENCE_SCHEMA_VERSION = 1;
 export const DEFAULT_SESSION_TTL_MS = 24 * 60 * 60 * 1000;
@@ -317,6 +317,7 @@ export function sanitizeAnnotationForPersistence(
     const refKey = stripControlChars(reference.refKey).trim().slice(0, 128) || `ref-${index + 1}`;
     const snapshot = sanitizeSnapshot(reference.snapshot, sensitive, mode);
     const relativeRect = sanitizeRect(reference.relativeRect);
+    const component = !sensitive && mode !== "omit" ? sanitizeComponentMetadata(reference.component) : undefined;
 
     return {
       refKey,
@@ -324,6 +325,7 @@ export function sanitizeAnnotationForPersistence(
       locator,
       ...(snapshot ? { snapshot } : {}),
       ...(relativeRect ? { relativeRect } : {}),
+      ...(component ? { component } : {}),
     };
   });
 

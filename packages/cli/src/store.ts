@@ -4,7 +4,7 @@ import {
   type DiagnosticLog,
   type ElementSnapshot,
   type NetworkFailure,
-} from "@pageprobe/protocol";
+} from "@visor/protocol";
 
 const MAX_SESSION_PAYLOAD_BYTES = 64 * 1024;
 

@@ -1,0 +1,65 @@
+<DocSection id="contributing" title="Contributing">
+
+<DocTopic id="run-web">
+
+### Set up the repository
+
+Use Node.js 22.12 or newer on a supported release line and pnpm 9.12.3. Clone the source and build the workspace.
+
+```bash title="Clone and build Visor"
+git clone https://github.com/codezenashish/visor.git
+cd visor
+pnpm install
+pnpm build
+```
+
+Run the documentation website and open the URL printed by Next.js.
+
+```bash title="Start the documentation website"
+pnpm --filter @visor/web dev
+```
+
+</DocTopic>
+
+<DocTopic id="local-demo">
+
+### Run the local Vite demo
+
+If your checkout includes the `examples/react-vite` fixture, start it after building and open the URL printed by Vite.
+
+```bash title="Start the local Vite demo"
+pnpm --filter @visor/example-react-vite dev
+```
+
+You can also use the [interactive showcase](#showcase) for a browser-only demo.
+
+</DocTopic>
+
+<DocTopic id="package-artifacts">
+
+### Prepare packages for a separate project
+
+After building, run these commands from the Visor repository root. Use pnpm to pack the packages so their workspace dependency declarations are resolved in the archives.
+
+```bash title="Pack the React inspector and its dependencies"
+artifact_dir="$(mktemp -d)"
+
+for package in protocol core react cli visor visor-mcp; do
+  (cd "packages/$package" && pnpm pack --pack-destination "$artifact_dir") || exit 1
+  case "$package" in
+    visor|visor-mcp) archive="$package" ;;
+    *) archive="visor-$package" ;;
+  esac
+  cp "$artifact_dir"/"$archive"-[0-9]*.tgz "$artifact_dir/$archive.tgz" || exit 1
+done
+
+printf '%s\n' "$artifact_dir"
+```
+
+Copy the unversioned tarballs from the printed directory into your app's `vendor/` directory, then follow the [installation instructions](#installation).
+
+</DocTopic>
+
+See the repository's [contribution policies](https://github.com/codezenashish/visor/blob/main/CONTRIBUTING.md) and [testing guide](https://github.com/codezenashish/visor/blob/main/docs/TESTING.md).
+
+</DocSection>

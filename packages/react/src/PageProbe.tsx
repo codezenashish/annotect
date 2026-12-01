@@ -1,6 +1,7 @@
 import { AnimatePresence } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
+  captureElementComponent,
   createAnimationPauseController,
   createAnnotationSessionPersistence,
   createAnnotationStore,
@@ -32,7 +33,7 @@ import {
   type PageProbeBridge,
   type SessionPersistenceLoadResult,
   type StorageLike,
-} from "@pageprobe/core";
+} from "@visor/core";
 import { HoverInspector } from "./HoverInspector.js";
 import { AnnotationLayer, type AnnotationDraft } from "./AnnotationLayer.js";
 import type { AnnotationPriority } from "./annotationTypes.js";
@@ -69,6 +70,7 @@ export interface PageProbeProps {
   enabled?: boolean;
   projectKey?: string;
   bridge?: PageProbeBridge;
+  bridgeControls?: ReactNode;
   diagnostics?: { consoleErrors?: boolean; fetchFailures?: boolean };
   persistence?: boolean | PageProbePersistenceOptions;
   componentAdapter?: ComponentHierarchyAdapter;
@@ -211,7 +213,7 @@ export function PageProbe({ children, enabled = false, ...options }: PageProbePr
 }
 
 function ActivePageProbe({
-  projectKey, bridge, diagnostics, persistence = true, componentAdapter, onSnapshot, onGroupSnapshot, onError,
+  projectKey, bridge, bridgeControls, diagnostics, persistence = true, componentAdapter, onSnapshot, onGroupSnapshot, onError,
 }: Omit<PageProbeProps, "children" | "enabled">) {
   const effectiveProjectKey = projectKey ?? (typeof persistence === "object" ? persistence.projectId : undefined);
   const [isInspecting, setIsInspecting] = useState(false);
@@ -494,7 +496,7 @@ function ActivePageProbe({
       annotationId,
       format: preferences.exportFormat ?? "markdown",
       template: preferences.exportTemplate,
-      contextDetail: preferences.contextDetail,
+      detail: preferences.exportDetail,
     });
     if (exported.document.totalAnnotations === 0) return;
 
@@ -539,14 +541,14 @@ function ActivePageProbe({
       scope: exported.document.scope,
       annotationNumber: exported.document.annotations[0]?.number,
     });
-  }, [preferences.contextDetail, preferences.exportFormat, preferences.exportTemplate, store]);
+  }, [preferences.exportDetail, preferences.exportFormat, preferences.exportTemplate, store]);
 
   const handleDownloadExport = useCallback((annotationId?: string) => {
     const exported = exportFeedback(store.getAnnotations(), {
       annotationId,
       format: preferences.exportFormat ?? "markdown",
       template: preferences.exportTemplate,
-      contextDetail: preferences.contextDetail,
+      detail: preferences.exportDetail,
     });
     if (exported.document.totalAnnotations === 0) return;
     const downloadResult = downloadFeedbackFile(exported.content, {
@@ -557,7 +559,7 @@ function ActivePageProbe({
     if (!downloadResult.ok) {
       reportFailure(latestOnError.current, new Error(downloadResult.reason));
     }
-  }, [preferences.contextDetail, preferences.exportFormat, preferences.exportTemplate, store]);
+  }, [preferences.exportDetail, preferences.exportFormat, preferences.exportTemplate, store]);
 
   function saveAnnotation(comment: string, groupName?: string, priority?: AnnotationPriority) {
     if (!draft) return;
@@ -582,7 +584,8 @@ function ActivePageProbe({
         reportFailure(onError, error);
       }
       const relativeRect = selection.kind === "area" ? selection.relativeRects[index] : undefined;
-      return liveElements.createElementReference(target, { snapshot, relativeRect });
+      const component = target.isConnected ? captureElementComponent(target, componentAdapter) : undefined;
+      return liveElements.createElementReference(target, { snapshot, relativeRect, component });
     });
 
     const previous = store.getAnnotations();
@@ -862,6 +865,7 @@ function ActivePageProbe({
         preferences={preferences}
         integrations={{
           bridgeConfigured: Boolean(bridge),
+          controls: bridgeControls,
           consoleErrors: Boolean(bridge && consoleErrors),
           fetchFailures: Boolean(bridge && fetchFailures),
         }}

@@ -2,7 +2,15 @@
 
 ## Unreleased
 
+### Documentation
+
+- Documented how to install Visor package artifacts into an existing React, Vite, or Next.js app, with contributor setup in a dedicated guide.
+
 ### Added
+
+- Added local `visor` and `visor-mcp` package entry points for development-only React inspection and read-only agent access to the latest paired snapshot.
+
+- Added a live Visor toolbar showcase to the marketing site with an isolated sample dashboard.
 
 - Settings panel isolated inside open Shadow DOM with solid dark/light semantic tokens, context detail selector (`compact`/`standard`/`detailed`), toolbar corner presets and position reset, configurable Inspect shortcuts, per-project validated localStorage persistence, safe JSON import/export, and Reset defaults.
 - Drag-to-select area annotations with one numbered marker, a shared comment, and context for each selected element.
@@ -22,17 +30,20 @@
 
 ### Changed
 
+- Made Compact the default Markdown feedback export and added an independent Detailed mode with filtered CSS, quoted previews, and optional adapter-reported component source locations.
+- Renamed the workspace package scope to `@visor` and updated package imports and workspace commands.
+
 - Visor product documentation now has a single canonical feature guide; the bridge CLI accepts validated `--port` / `PAGEPROBE_PORT`, treats blank origin configuration as the safe defaults, and reports occupied ports clearly.
 - Refined inspection outlines with dashed edges, distinct hover and annotation states, a graphite tooltip, and lime-numbered markers.
 - Updated the annotation editor with a selector card, compact hierarchy controls, a feedback character count, segmented priorities, and Motion transitions.
-- Redesigned Visor Settings with compact cards, graphite and lime styling, and animated tabs. Theme is under Appearance and feedback export is under Integrations.
+- Simplified Visor Settings with flat rows and expandable advanced controls, toolbar position, and settings backup. Removed the inline shortcut reference and duplicate Copy JSON action. Theme is under Appearance and feedback export is under Integrations.
 - Restyled the floating toolbar as a graphite or porcelain pill with a drag handle, lime Inspect styling, and a labeled Copy action with an annotation count.
 - Simplified the collapsed launcher to a single circular button and added a spring transition into the expanded toolbar.
 - Inspect can target elements inside open shadow roots, traverse the page with the arrow keys, and open the annotation editor with Enter.
 - The solid-theme toolbar can be repositioned by dragging or using the keyboard, remembers its position, shows the annotation count, and offers a separate Inspect toggle.
 - The inspector falls back when optional browser APIs are unavailable, contains fatal overlay errors, and keeps local feedback available during bridge outages. Opt-in diagnostic capture bounds pending deliveries and preserves host replacements during teardown.
 - Drag selection captures the pointer, deduplicates nested elements, limits each group to 50 members, and records member geometry relative to the selection rectangle. Groups can have an optional name.
-- Split the workspace into browser core, React adapter, CLI, and protocol packages. The bridge workspace is now `@pageprobe/cli` and the Vite demo is under `examples/react-vite`.
+- Split the workspace into browser core, React adapter, CLI, and protocol packages. The bridge workspace is now `@visor/cli` and the Vite demo is under `examples/react-vite`.
 - Isolated the floating toolbar, hover/annotation overlays, dialogs, and popovers inside open Shadow DOM hosts (`all: initial` boundary plus explicit typography resets) and gated `<PageProbe enabled />` mounting until client mount so SSR emits zero inspector markup without hydration mismatches; documented browser top-layer limitations (`<dialog>.showModal()`, `[popover]`, fullscreen).
 - Refined inspection outlines and compacted the hover label dimensions.
 - Refined the floating toolbar and button tooltips.

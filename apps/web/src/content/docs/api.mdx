@@ -1,0 +1,115 @@
+<DocSection id="api" title="API">
+
+<DocTopic id="react-api">
+
+### React props
+
+Import `PageProbe` from `@visor/react` in a development-only client entry. Its peer range starts at React 18. The workspace demo uses React 19.
+
+<DocTable label="PageProbe props">
+
+| Prop | Behavior |
+| --- | --- |
+| `enabled` | Mount the inspector after hydration. Defaults to false. |
+| `children` | Render the host’s React content. |
+| `projectKey` | Scope preferences and toolbar position to a project. |
+| `bridge` | Optional PageProbeBridge for snapshots and diagnostics. |
+| `diagnostics` | Opt in to consoleErrors and fetchFailures independently. Requires a bridge. |
+| `persistence` | Boolean or PageProbePersistenceOptions. Enabled by default where storage is available. |
+| `componentAdapter` | Supply component names and optional workspace-relative `sourceFile` and one-based `sourceLine` for export. Unavailable fields are omitted. |
+| `onSnapshot` | Receive a new element snapshot. With a bridge, runs after a successful write. |
+| `onGroupSnapshot` | Receive the redacted snapshots for a new area annotation. |
+| `onError` | Handle inspector, capture, delivery, and persistence failures. |
+
+</DocTable>
+
+</DocTopic>
+
+<DocTopic id="browser-helpers">
+
+### Browser helpers and core
+
+<DocTable label="React browser helpers">
+
+| Export | Behavior |
+| --- | --- |
+| `createPageProbeBridge` | Construct a loopback client using a runtime pairing token. Call connect() to pair explicitly. |
+| `createElementSnapshot` | Capture a redacted element snapshot. |
+| `sendElementSnapshot` | Send an existing snapshot through a paired bridge. |
+| `inspectAndSendElement` | Capture, send, and return the snapshot. |
+| `installConsoleErrorInterceptor` | Capture console.error and return a cleanup function. |
+| `installFetchFailureInterceptor` | Capture Fetch failures and return a cleanup function. |
+
+</DocTable>
+
+<SmallText>
+
+The React entry also exports types for props, persistence, the bridge, snapshots, and component adapters. `@visor/core` exposes annotation, geometry, hierarchy, animation, session, feedback, and sync helpers. `@visor/protocol` owns the wire types and constants.
+
+[React exports](https://github.com/codezenashish/visor/blob/main/packages/react/src/index.ts) · [Core exports](https://github.com/codezenashish/visor/blob/main/packages/core/src/index.ts)
+
+</SmallText>
+
+</DocTopic>
+
+<DocTopic id="bridge-http">
+
+### Bridge HTTP
+
+The local `pageprobe` CLI binds to `127.0.0.1:4141` by default. Set `PAGEPROBE_PORT` or pass `--port`, which takes precedence. Configure exact trusted development origins with `PAGEPROBE_ALLOWED_ORIGINS`. The defaults are HTTP localhost and 127.0.0.1 on port 5173.
+
+<SmallText>
+
+Use bearer credentials where shown. Pairing expires after 15 minutes. Session and reader credentials expire after 60 minutes. Browser sessions must use the origin used for pairing. The reader token serves local read-only clients without an Origin header. JSON writes require `Content-Type: application/json`.
+
+</SmallText>
+
+<DocTable label="Local bridge endpoints">
+
+| Method and path | Credential | Success |
+| --- | --- | --- |
+| `GET /api/health` | None | 200 · Health status |
+| `POST /api/pair` | Pairing token | 201 · Session token and expiry |
+| `POST /api/snapshot` | Session token | 201 · Replace latest snapshot |
+| `GET /api/snapshot` | Session or reader token | 200 · Snapshot or null |
+| `DELETE /api/snapshot` | Session token | 200 · Clear snapshot |
+| `POST /api/diagnostics` | Session token | 201 · Save diagnostic |
+| `GET /api/diagnostics` | Session or reader token | 200 · Logs and network failures |
+
+</DocTable>
+
+```bash title="Local health check"
+curl --fail http://127.0.0.1:4141/api/health
+```
+
+</DocTopic>
+
+<DocTopic id="schema">
+
+### Schema and limits
+
+- Feedback export v1 includes comments, locators, and element context. Browser session persistence has its own v1 schema and storage lifecycle.
+- The HTTP snapshot has a tag, bounding rectangle, and computed styles. ID, classes, and up to 200 characters of redacted text are optional. Diagnostics use separate console and Fetch failure records.
+- The bridge accepts up to 32 KiB per JSON request, 32 active sessions, and 64 KiB per session with up to 10 log entries and five Fetch failures.
+- Rate limits include 30 pairing attempts per minute and 120 data requests per session per minute. Errors include 400, 401, 403, 413, 415, 429, and 503.
+
+<Disclosure label="View an empty diagnostics response">
+
+```json title="Diagnostics response JSON"
+{
+  "logs": [],
+  "networkFailures": []
+}
+```
+
+</Disclosure>
+
+<SmallText>
+
+[Full API guide](https://github.com/codezenashish/visor/blob/main/docs/API.md) · [Wire types](https://github.com/codezenashish/visor/blob/main/packages/protocol/src/types.ts) · [Payload validators](https://github.com/codezenashish/visor/blob/main/packages/cli/src/validation.ts)
+
+</SmallText>
+
+</DocTopic>
+
+</DocSection>

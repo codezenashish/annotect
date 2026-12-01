@@ -109,7 +109,7 @@ test.describe("Phase 02 — StrictMode animation controller & lifecycle", () => 
       (window as unknown as Record<string, unknown>).__waapiRefs = { waapiRunning, waapiPrepaused };
     });
 
-    await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
 
     for (let cycle = 1; cycle <= 3; cycle += 1) {
       await page.getByRole("button", { name: "Pause website animations" }).click();
@@ -188,7 +188,7 @@ test.describe("Phase 02 — StrictMode animation controller & lifecycle", () => 
     page.on("pageerror", (error) => pageErrors.push(error.message));
 
     await page.goto("/");
-    await expect(page.locator('[role="group"][aria-label="PageProbe"]')).toHaveCount(1);
+    await expect(page.locator('[role="group"][aria-label="Visor"]')).toHaveCount(1);
     const mounted = await page.evaluate(async () => {
       const style = document.createElement("style");
       style.textContent = "@keyframes pp-remount-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }";
@@ -238,8 +238,8 @@ test.describe("Phase 02 — StrictMode animation controller & lifecycle", () => 
     expect(mounted).toBe(true);
 
     // Target the second mounted toolbar (inside our isolated StrictMode mount's ShadowOverlay portal).
-    const remountToolbar = page.locator('[role="group"][aria-label="PageProbe"]').nth(1);
-    await remountToolbar.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+    const remountToolbar = page.locator('[role="group"][aria-label="Visor"]').nth(1);
+    await remountToolbar.getByRole("button", { name: "Open Visor toolbar" }).click();
 
     await remountToolbar.getByRole("button", { name: "Pause website animations" }).click();
     await expect(remountToolbar.getByRole("button", { name: "Resume website animations" })).toHaveAttribute(
@@ -257,7 +257,7 @@ test.describe("Phase 02 — StrictMode animation controller & lifecycle", () => 
     await page.evaluate(() => {
       (window as unknown as { __ppUnmount: () => void }).__ppUnmount();
     });
-    await expect(page.locator('[role="group"][aria-label="PageProbe"]')).toHaveCount(1);
+    await expect(page.locator('[role="group"][aria-label="Visor"]')).toHaveCount(1);
 
     const restoredPlayState = await page.evaluate(() => ({
       running: document.getElementById("pp-remount-running")!.getAnimations()[0]?.playState,
@@ -269,8 +269,8 @@ test.describe("Phase 02 — StrictMode animation controller & lifecycle", () => 
     await page.evaluate(() => {
       (window as unknown as { __ppMount: () => void }).__ppMount();
     });
-    await expect(page.locator('[role="group"][aria-label="PageProbe"]')).toHaveCount(2);
-    await remountToolbar.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+    await expect(page.locator('[role="group"][aria-label="Visor"]')).toHaveCount(2);
+    await remountToolbar.getByRole("button", { name: "Open Visor toolbar" }).click();
     await remountToolbar.getByRole("button", { name: "Pause website animations" }).click();
     await expect(remountToolbar.getByRole("button", { name: "Resume website animations" })).toHaveAttribute(
       "aria-pressed",

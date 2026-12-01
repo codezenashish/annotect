@@ -1,0 +1,69 @@
+<DocSection id="installation" title="Installation">
+
+<DocTopic id="prerequisites">
+
+### Install
+
+The intended public install command is `npm install visor -D`. The public npm name is already registered and does not currently install this project. Use the local artifacts for this build. Visor requires React and React DOM 18 or newer.
+
+Copy the React package artifacts from the [Contributing guide](#package-artifacts) into your app’s `vendor/` directory, then install them together.
+
+```bash title="Install Visor from local artifacts"
+npm install -D \
+  ./vendor/visor-protocol.tgz \
+  ./vendor/visor-core.tgz \
+  ./vendor/visor-react.tgz \
+  ./vendor/visor.tgz
+```
+
+</DocTopic>
+
+<DocTopic id="install-react">
+
+### Usage
+
+Render `<Visor />` once in your app’s client tree. Vite and Next.js set `NODE_ENV` for their development and production builds. Visor mounts its inspector after hydration when that value is `development`.
+
+```tsx title="Mount Visor"
+import { Visor } from "visor";
+
+export function DevelopmentTools() {
+  return <Visor />;
+}
+```
+
+In Next.js App Router, you can render `<Visor />` inside the root layout’s `<body>`. In Vite, render it alongside your app. If you also want Vite to exclude Visor from the production bundle, put the import in a separate module and guard the lazy import with `import.meta.env.DEV`.
+
+To verify the install, start your development server, open the floating launcher, and save a comment with **Inspect**. The launcher is absent when you serve a production build.
+
+</DocTopic>
+
+<DocTopic id="connect-agent">
+
+### Connect to your agent
+
+The intended registry command is `npx -y visor-mcp server`. The public npm name belongs to another MCP server. Install the local CLI and MCP artifacts into the same app that has the React artifacts.
+
+```bash title="Install the local MCP server"
+npm install -D ./vendor/visor-cli.tgz ./vendor/visor-mcp.tgz
+```
+
+Configure your agent to launch a stdio MCP server from your app directory with the installed binary and the `server` argument. For example, use `npx` as the command and `["--offline", "-y", "visor-mcp", "server"]` as its arguments.
+
+```bash title="Run the installed MCP server"
+npx --offline -y visor-mcp server
+```
+
+The server starts a loopback bridge on port 4747 and prints a short-lived pairing token to stderr. In Visor, open **Settings → Integrations**, enter the token, and select **Connect agent**. Save a new annotation and ask the agent to call `get_latest_snapshot`. The tool reads the latest redacted element snapshot. Comments remain in the browser and can be shared with **Copy Prompt**.
+
+If you start the MCP server with `server --port 4848`, point Visor to the matching endpoint.
+
+```tsx title="Override the local endpoint"
+<Visor endpoint="http://localhost:4848" />
+```
+
+The MCP bridge allows localhost and 127.0.0.1 origins on ports 3000 and 5173 by default. For a different app origin, set `PAGEPROBE_ALLOWED_ORIGINS` in the MCP process environment to the exact development origin.
+
+</DocTopic>
+
+</DocSection>

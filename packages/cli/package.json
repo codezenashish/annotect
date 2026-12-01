@@ -1,5 +1,5 @@
 {
-  "name": "@pageprobe/cli",
+  "name": "@visor/cli",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
@@ -28,7 +28,7 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "@pageprobe/protocol": "workspace:*"
+    "@visor/protocol": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.6.5"

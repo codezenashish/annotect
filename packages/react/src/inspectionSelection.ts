@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { inspectionTargetAtPoint, inspectionTargetFromEvent, readAreaSelection, selectionBounds, type RelativeSelectionRect } from "@pageprobe/core";
+import { inspectionTargetAtPoint, inspectionTargetFromEvent, readAreaSelection, selectionBounds, type RelativeSelectionRect } from "@visor/core";
 
 export type InspectionSelection =
   | { kind: "element"; targets: [Element] }

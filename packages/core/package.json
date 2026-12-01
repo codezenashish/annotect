@@ -1,5 +1,5 @@
 {
-  "name": "@pageprobe/core",
+  "name": "@visor/core",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
@@ -25,6 +25,6 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@pageprobe/protocol": "workspace:*"
+    "@visor/protocol": "workspace:*"
   }
 }

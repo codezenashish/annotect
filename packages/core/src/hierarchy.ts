@@ -1,3 +1,4 @@
+import { sanitizeComponentMetadata } from "./feedbackExport.js";
 import { isPrivateElement } from "./elementSnapshot.js";
 import { createElementLocator, createLiveElementRegistry, type ElementLocator, type LiveElementRegistry } from "./annotations.js";
 import { describeElement, inspectionParent } from "./inspectionGeometry.js";
@@ -10,6 +11,12 @@ export const DEFAULT_HIERARCHY_MAX_NODES = 64;
 export const DEFAULT_HIERARCHY_MAX_COMPONENT_ANCESTORS = 12;
 
 export type ComponentResolutionStatus = "resolved" | "unknown";
+
+export interface ComponentSourceMetadata {
+  readonly name?: string;
+  readonly sourceFile?: string;
+  readonly sourceLine?: number;
+}
 
 export interface ComponentHierarchyEntry {
   readonly name: string | null;
@@ -25,6 +32,10 @@ export interface ComponentHierarchyInfo {
 }
 
 export interface ComponentHierarchyAdapterResult {
+  /** Workspace-relative source path supplied by the host adapter. */
+  readonly sourceFile?: string | null;
+  /** One-based source line supplied by the host adapter. */
+  readonly sourceLine?: number | null;
   readonly name?: string | null;
   readonly framework?: string | null;
   readonly ancestors?: readonly {
@@ -135,6 +146,23 @@ function resolveAdapterMetadata(
       ancestors: [],
       truncatedAncestors: false,
     };
+  }
+}
+
+/** Captures only metadata reported by the host adapter for this exact target. */
+export function captureElementComponent(
+  element: Element,
+  adapter?: ComponentHierarchyAdapter,
+): ComponentSourceMetadata | undefined {
+  if (!adapter || isPrivateElement(element)) return undefined;
+  try {
+    const raw = adapter.resolveElementComponent(element);
+    const name = typeof raw?.name === "string" ? raw.name.trim().slice(0, 128) : undefined;
+    const sourceFile = typeof raw?.sourceFile === "string" ? raw.sourceFile.trim().slice(0, 512) : undefined;
+    const sourceLine = typeof raw?.sourceLine === "number" ? raw.sourceLine : undefined;
+    return sanitizeComponentMetadata({ name, sourceFile, sourceLine });
+  } catch {
+    return undefined;
   }
 }
 

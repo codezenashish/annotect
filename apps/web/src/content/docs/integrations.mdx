@@ -1,0 +1,72 @@
+<DocSection id="integrations" title="Integrations">
+
+<DocTopic id="coding-agents">
+
+### Coding agents
+
+Use **Copy Prompt** and paste the feedback into your coding agent. You can also download Markdown or JSON. Review the selectors and comments in the [sample export](#export) before sharing.
+
+<SmallText>
+
+A local stdio MCP server can read the latest redacted element snapshot after you pair the browser. See [Connect to your agent](#connect-agent).
+
+</SmallText>
+
+</DocTopic>
+
+<DocTopic id="local-bridge">
+
+### Local bridge
+
+Start the optional bridge from the built workspace. It listens on loopback at `127.0.0.1:4141` by default. Pair from a trusted local development origin, then provide the paired bridge to your React inspector.
+
+```bash title="Start the local bridge"
+pnpm --filter @visor/cli start
+```
+
+<SmallText>
+
+The bridge retains the latest element snapshot per paired session in memory. Comments and annotation history stay in the browser. Keep the pairing, session, and reader credentials out of source and shared output.
+
+</SmallText>
+
+<Disclosure label="View a synthetic snapshot response">
+
+```json title="Synthetic snapshot JSON"
+{
+  "snapshot": {
+    "htmlTagName": "li",
+    "cssClassName": "release-task",
+    "boundingRect": {
+      "x": 24,
+      "y": 68,
+      "width": 320,
+      "height": 48
+    },
+    "computedStyles": {
+      "display": "flex",
+      "padding": "12px 16px"
+    }
+  }
+}
+```
+
+</Disclosure>
+
+</DocTopic>
+
+<DocTopic id="diagnostics">
+
+### Diagnostics
+
+In a paired React host, opt in to `diagnostics.consoleErrors` or `diagnostics.fetchFailures` separately. Capture covers `console.error` and failed Fetch calls, including HTTP errors and rejections. Request URLs are redacted.
+
+<SmallText>
+
+The website showcase runs without pairing or diagnostics.
+
+</SmallText>
+
+</DocTopic>
+
+</DocSection>

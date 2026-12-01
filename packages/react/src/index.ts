@@ -5,12 +5,13 @@ export {
   installConsoleErrorInterceptor,
   installFetchFailureInterceptor,
   sendElementSnapshot,
-} from "@pageprobe/core";
+} from "@visor/core";
 export type {
   ComponentHierarchyAdapter,
   ComponentHierarchyAdapterResult,
   ElementSnapshot,
   PageProbeBridge,
-} from "@pageprobe/core";
+} from "@visor/core";
 export { PageProbe } from "./PageProbe.js";
 export type { PageProbePersistenceOptions, PageProbeProps } from "./PageProbe.js";
+export { Visor, type VisorProps } from "./Visor.js";

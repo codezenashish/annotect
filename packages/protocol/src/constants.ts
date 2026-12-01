@@ -1,4 +1,5 @@
 export const DEFAULT_SERVER_PORT = 4141;
+export const DEFAULT_MCP_BRIDGE_PORT = 4747;
 export const MAX_CONSOLE_LOG_ENTRIES = 10;
 export const MAX_NETWORK_FAILURE_ENTRIES = 5;
 

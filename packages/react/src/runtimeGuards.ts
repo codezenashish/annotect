@@ -1,6 +1,6 @@
 export function reportFailure(onError: ((error: Error) => void) | undefined, cause: unknown) {
   try {
-    onError?.(cause instanceof Error ? cause : new Error("PageProbe encountered an error."));
+    onError?.(cause instanceof Error ? cause : new Error("Visor encountered an error."));
   } catch {
     // Error reporting must not interrupt the host.
   }

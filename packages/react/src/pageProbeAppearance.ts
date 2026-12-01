@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { AnimationPauseScope, FeedbackContextDetail, FeedbackExportFormat } from "@pageprobe/core";
+import type { AnimationPauseScope, FeedbackContextDetail, FeedbackExportDetail, FeedbackExportFormat } from "@visor/core";
 import { readMediaQuery } from "./runtimeGuards.js";
 
 export const accentOptions = [
@@ -23,6 +23,7 @@ export interface ProbePreferences {
   animationScope?: AnimationPauseScope;
   pauseVideos?: boolean;
   exportFormat?: FeedbackExportFormat;
+  exportDetail?: FeedbackExportDetail;
   exportTemplate?: string;
   inspectShortcut?: InspectShortcut;
 }

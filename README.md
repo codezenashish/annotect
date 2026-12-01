@@ -1,8 +1,8 @@
 # Visor
 
-Visor adds an in-app development inspector to React apps. Open the floating toolbar to inspect element bounds and styles, annotate elements, and send element snapshots or opt-in browser diagnostics through a local HTTP bridge. The workspace and npm package names remain `@pageprobe/*`.
+Visor adds an in-app development inspector to React apps. Open the floating toolbar to inspect element bounds and styles, annotate elements, and send element snapshots or opt-in browser diagnostics through a local HTTP bridge. The workspace packages use the scope `@visor/*`.
 
-PageProbe is in development. The packages are currently private workspace packages. Framework-independent embedding and AI-agent integration are on the [roadmap](docs/ROADMAP.md).
+Visor is in development. The packages are currently private workspace packages. The local stdio MCP server can read the latest paired snapshot. Framework-independent embedding and broader agent support are on the [roadmap](docs/ROADMAP.md).
 
 ## Build the workspace
 
@@ -26,7 +26,7 @@ Click the floating Visor icon, select an element, and add a comment. Click a num
 For server-backed snapshots or diagnostics, start the bridge in another terminal.
 
 ```sh
-pnpm --filter @pageprobe/cli start
+pnpm --filter @visor/cli start
 ```
 
 Paste the terminal's pairing token into the demo and select **Pair bridge**. Diagnostics have a separate opt-in. The [API reference](docs/API.md#bridge-configuration) covers custom development origins, token expiry, and direct HTTP access.

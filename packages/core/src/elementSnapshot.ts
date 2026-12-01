@@ -1,4 +1,4 @@
-import { MAX_SNAPSHOT_TEXT_LENGTH, type ElementSnapshot } from "@pageprobe/protocol";
+import { MAX_SNAPSHOT_TEXT_LENGTH, type ElementSnapshot } from "@visor/protocol";
 import type { PageProbeBridge } from "./bridge.js";
 import { inspectionParent } from "./inspectionGeometry.js";
 
@@ -40,11 +40,20 @@ const snapshotStyleKeys = [
   "color", "backgroundColor", "flexDirection", "justifyContent", "alignItems", "gap", "overflow",
 ] as const;
 
-function collectElementDetails(element: Element, privateElement: boolean) {
+const detailedSnapshotStyleKeys = [
+  ...snapshotStyleKeys,
+  "fontWeight", "textAlign", "whiteSpace", "borderRadius", "borderWidth", "opacity",
+  "gridTemplateColumns", "gridTemplateRows", "flexWrap", "boxShadow",
+] as const;
+
+function collectElementDetails(element: Element, privateElement: boolean, detailed = false) {
   const computedStyle = privateElement ? undefined : window.getComputedStyle(element);
   const computedStyles: Record<string, string> = {};
   if (computedStyle) {
-    for (const key of snapshotStyleKeys) computedStyles[key] = computedStyle[key].slice(0, 256);
+    for (const key of detailed ? detailedSnapshotStyleKeys : snapshotStyleKeys) {
+      const value = computedStyle[key];
+      if (typeof value === "string" && value) computedStyles[key] = value.slice(0, 256);
+    }
   }
 
   return {
@@ -65,7 +74,7 @@ export function createElementSnapshot(element: Element): ElementSnapshot {
   const boundingRect = element.getBoundingClientRect();
   const privateElement = isPrivateElement(element);
   return {
-    ...collectElementDetails(element, privateElement),
+    ...collectElementDetails(element, privateElement, true),
     textContent: privateElement ? undefined : readText(element),
     boundingRect: {
       x: boundingRect.x,

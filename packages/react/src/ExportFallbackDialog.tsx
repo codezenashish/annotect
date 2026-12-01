@@ -1,7 +1,7 @@
 import { Cancel01Icon, Download01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import type { FeedbackExportFormat } from "@pageprobe/core";
+import type { FeedbackExportFormat } from "@visor/core";
 import { designTokens } from "./designTokens.js";
 import { overlayHostStyles } from "./outlineStyles.js";
 import type { ProbeAppearance } from "./pageProbeAppearance.js";

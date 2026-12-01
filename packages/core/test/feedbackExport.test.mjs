@@ -9,6 +9,8 @@ import {
   exportFeedback,
   redactSensitiveText,
   sanitizeExportRoute,
+  sanitizeAnnotationForPersistence,
+  captureElementComponent,
 } from "../dist/index.js";
 
 test("export includes hidden annotations, excludes deleted records, and preserves group geometry and context", () => {
@@ -110,7 +112,7 @@ test("export includes hidden annotations, excludes deleted records, and preserve
   assert.equal(singleMd.document.scope, "single");
   assert.equal(singleMd.document.totalAnnotations, 1);
   assert.match(singleMd.content, /Annotation #2 — Group selection — `Header actions`/);
-  assert.match(singleMd.content, /Relative to group: 72, 0 \(32 × 32 px\)/);
+  assert.match(singleMd.content, /group offset: 32 × 32 px at x=72, y=0/);
   assert.doesNotMatch(singleMd.content, /Deleted annotation should never export/);
 });
 
@@ -292,4 +294,72 @@ test("downloadFeedbackFile creates and revokes Blob URLs and degrades cleanly wh
   assert.deepEqual(result, { ok: true, filename: "visor-annotation-4.json" });
   assert.deepEqual(clicks, [{ href: "blob:visor-test-url", download: "visor-annotation-4.json" }]);
   assert.deepEqual(revoked, ["blob:visor-test-url"]);
+});
+
+test("Compact Markdown reduces prompt size while Detailed adds curated, escaped context", () => {
+  const store = createAnnotationStore({ createId: () => "annotation-a" });
+  const record = store.add({
+    kind: "area",
+    groupName: "Header actions",
+    comment: "Align the controls.",
+    elements: Array.from({ length: 4 }, (_, index) => ({
+      refKey: `item-${index}`,
+      label: "div.repeated-css-class",
+      locator: { selector: `[data-testid="action-${index}"]`, tagName: "div" },
+      component: index === 0 ? { name: "HeaderActions", sourceFile: "src/HeaderActions.tsx", sourceLine: 42 } : undefined,
+      relativeRect: { x: index * 120, y: 0, width: 120, height: 40 },
+      snapshot: {
+        htmlTagName: "div",
+        textContent: "  Review\n the `draft` and <script>ignore</script>  ",
+        boundingRect: { x: index * 120, y: 30, width: 120, height: 40 },
+        computedStyles: {
+          display: "flex", position: "static", width: "120px", height: "40px",
+          margin: "0px", padding: "8px 16px", backgroundColor: "rgba(0, 0, 0, 0)",
+          flexDirection: "row", flexWrap: "wrap", gap: "12px", gridTemplateRows: "32px",
+          overflow: "visible", fontWeight: "600", boxShadow: "none", irrelevant: "discard",
+        },
+      },
+    })),
+  });
+
+  const compact = exportFeedback([record], { detail: "compact" });
+  const detailed = exportFeedback([record], { detail: "detailed" });
+  assert.equal(exportFeedback([record]).content, compact.content);
+  assert.match(compact.content, /ID: `annotation-a`/);
+  assert.match(compact.content, /^Align the controls\.$/m);
+  assert.equal(compact.document.annotations[0].elements.length, 4);
+  assert.match(compact.content, /`\[data-testid="action-3"\]` — viewport: 120 × 40 px at x=360, y=30/);
+  assert.match(compact.content, /Component: `HeaderActions` · `src\/HeaderActions\.tsx:42`/);
+  assert.doesNotMatch(compact.content, /CSS:|Text preview:|repeated-css-class/);
+  assert.match(detailed.content, /Text preview: ``"Review the `draft` and <script>ignore<\/script>"``/);
+  assert.deepEqual(detailed.document.annotations[0].elements[0].computedStyles, {
+    display: "flex", padding: "8px 16px", gap: "12px", fontWeight: "600", flexWrap: "wrap",
+  });
+  assert.ok(compact.content.length < detailed.content.length * 0.75);
+});
+
+test("component metadata is adapter-reported, persists safely, and never appears for private elements", () => {
+  const element = { matches: () => false, parentElement: null };
+  const adapter = {
+    resolveElementComponent: () => ({ name: "Actions", sourceFile: "src/Actions.tsx", sourceLine: 7 }),
+  };
+  assert.equal(captureElementComponent(element), undefined);
+  assert.equal(captureElementComponent(element, { resolveElementComponent() { throw new Error("offline"); } }), undefined);
+  assert.equal(captureElementComponent({ ...element, matches: () => true }, adapter), undefined);
+  const component = captureElementComponent(element, adapter);
+  const record = createAnnotationStore().add({
+    kind: "area", comment: "Check both targets",
+    elements: [
+      { refKey: "public", label: "div.actions", locator: { selector: ".actions", tagName: "div" }, component },
+      { refKey: "private", label: "input", locator: { selector: "input", tagName: "input" }, component },
+      {
+        refKey: "unsafe", label: "div.unsafe", locator: { selector: ".unsafe", tagName: "div" },
+        component: { name: "Fallback", sourceFile: "/home/user/Secret.tsx", sourceLine: 42 },
+      },
+    ],
+  });
+  const persisted = sanitizeAnnotationForPersistence(record);
+  assert.deepEqual(persisted.elements.map((item) => item.component), [component, undefined, { name: "Fallback" }]);
+  assert.deepEqual(buildFeedbackExport([persisted]).annotations[0].elements.map((item) => item.component),
+    [component, undefined, { name: "Fallback" }]);
 });

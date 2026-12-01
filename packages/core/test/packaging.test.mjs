@@ -51,7 +51,7 @@ function assertCleanCompiledPackage(dir) {
   }
 }
 
-test("@pageprobe/protocol and @pageprobe/core manifests, dist artifacts, and pack lists stay clean", async () => {
+test("@visor/protocol and @visor/core manifests, dist artifacts, and pack lists stay clean", async () => {
   assertCleanCompiledPackage(protocolDir);
   assertCleanCompiledPackage(packageDir);
 

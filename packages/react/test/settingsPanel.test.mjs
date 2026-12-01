@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createAnnotationStore, exportFeedback } from "@pageprobe/core";
+import { createAnnotationStore, exportFeedback } from "@visor/core";
 import { AnnotationPopover } from "../dist/AnnotationPopover.js";
 import { InspectToolbar } from "../dist/InspectToolbar.js";
 import { toolbarStyles } from "../dist/inspectToolbarStyles.js";

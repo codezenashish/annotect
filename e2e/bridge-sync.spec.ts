@@ -89,7 +89,7 @@ test.describe("Phase 05 — Bridge snapshot synchronization and local reader aut
       // Initially empty for local reader.
       expect(await readBridgeSnapshotText(bridge.readToken)).toBeNull();
 
-      await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+      await page.getByRole("button", { name: "Open Visor toolbar" }).click();
       const inspectButton = page.getByRole("button", { name: "Inspect", exact: true });
       if ((await inspectButton.getAttribute("aria-pressed")) !== "true") {
         await inspectButton.click();
@@ -182,7 +182,7 @@ test.describe("Phase 05 — Bridge snapshot synchronization and local reader aut
       await expect(page.getByText("Bridge paired for this tab.")).toBeVisible();
       await page.getByLabel("Send console errors and failed requests").check();
 
-      await page.getByRole("button", { name: "Open PageProbe toolbar" }).click();
+      await page.getByRole("button", { name: "Open Visor toolbar" }).click();
       await page.getByRole("button", { name: "Inspectable button" }).click();
       await page.locator(".pp-annotation-popover textarea").fill("Check export never leaks bridge creds");
       await page.locator("button.pp-annotation-submit").click();

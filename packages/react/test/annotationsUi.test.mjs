@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createAnnotationStore } from "@pageprobe/core";
+import { createAnnotationStore } from "@visor/core";
 import { placeMarkers } from "../dist/AnnotationLayer.js";
 import { InspectToolbar } from "../dist/InspectToolbar.js";
 import { PageProbe } from "../dist/PageProbe.js";

@@ -3,7 +3,7 @@ import {
   MAX_DIAGNOSTIC_URL_LENGTH,
   type DiagnosticLog,
   type NetworkFailure,
-} from "@pageprobe/protocol";
+} from "@visor/protocol";
 import { isPageProbeBridgeRequest, type PageProbeBridge } from "./bridge.js";
 
 function removeUrlDetails(value: string, base?: string) {

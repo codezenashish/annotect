@@ -4,7 +4,7 @@ import {
   type DiagnosticLog,
   type ElementSnapshot,
   type NetworkFailure,
-} from "@pageprobe/protocol";
+} from "@visor/protocol";
 
 export interface PageProbeBridge {
   sendSnapshot(snapshot: ElementSnapshot): Promise<void>;
@@ -15,6 +15,7 @@ export interface PageProbeBridge {
 interface BridgeOptions {
   pairingToken: string;
   port?: number;
+  endpoint?: string;
 }
 
 interface BridgeSession {
@@ -31,18 +32,33 @@ export function isPageProbeBridgeRequest(input: RequestInfo | URL) {
 
 class RejectedBridgeCredentials extends Error {}
 
+function resolveBridgeEndpoint(endpoint: string) {
+  const endpointError = "Visor requires a loopback HTTP endpoint without credentials, a path, query, or fragment.";
+  try {
+    const url = new URL(endpoint);
+    if (url.protocol === "http:" && (url.hostname === "localhost" || url.hostname === BRIDGE_HOST) &&
+        !url.username && !url.password && url.href === `${url.origin}/`) {
+      return `http://${BRIDGE_HOST}${url.port ? `:${url.port}` : ""}`;
+    }
+  } catch {
+    throw new Error(endpointError);
+  }
+  throw new Error(endpointError);
+}
+
 export function createPageProbeBridge({
   pairingToken,
   port = DEFAULT_SERVER_PORT,
+  endpoint,
 }: BridgeOptions): PageProbeBridge & { connect(): Promise<void> } {
   if (!/^[A-Za-z0-9_-]{32,128}$/.test(pairingToken)) {
-    throw new Error("Enter a valid PageProbe pairing token.");
+    throw new Error("Enter a valid Visor pairing token.");
   }
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error("PageProbe bridge port must be between 1 and 65535.");
+    throw new Error("Visor bridge port must be between 1 and 65535.");
   }
 
-  const baseUrl = `http://${BRIDGE_HOST}:${port}`;
+  const baseUrl = endpoint === undefined ? `http://${BRIDGE_HOST}:${port}` : resolveBridgeEndpoint(endpoint);
   let session: Promise<BridgeSession> | undefined;
   let nextPairAttemptAt = 0;
   let diagnosticsInFlight = 0;
@@ -56,7 +72,7 @@ export function createPageProbeBridge({
   ): Promise<T> {
     if (typeof window === "undefined" || typeof window.fetch !== "function" ||
         typeof Request !== "function" || typeof AbortController !== "function") {
-      throw new Error("This browser cannot connect to the PageProbe loopback bridge.");
+      throw new Error("This browser cannot connect to the Visor loopback bridge.");
     }
     const controller = new AbortController();
     const requestInit = new Request(baseUrl + path, {
@@ -79,13 +95,13 @@ export function createPageProbeBridge({
       try {
         response = await window.fetch(requestInit);
       } catch {
-        throw new Error("Could not reach the PageProbe loopback bridge.");
+        throw new Error("Could not reach the Visor loopback bridge.");
       }
       if (!response.ok) {
         if (response.status === 401) {
-          throw new RejectedBridgeCredentials("PageProbe pairing token or session was rejected. Pair again with a valid token.");
+          throw new RejectedBridgeCredentials("Visor pairing token or session was rejected. Pair again with a valid token.");
         }
-        throw new Error(`PageProbe bridge rejected the request (HTTP ${response.status}).`);
+        throw new Error(`Visor bridge rejected the request (HTTP ${response.status}).`);
       }
       return await readResponse(response);
     } finally {
@@ -96,14 +112,14 @@ export function createPageProbeBridge({
   function pair() {
     if (session) return session;
     if (Date.now() < nextPairAttemptAt) {
-      return Promise.reject(new Error("Wait briefly before retrying PageProbe pairing."));
+      return Promise.reject(new Error("Wait briefly before retrying Visor pairing."));
     }
     session = request("POST", "/api/pair", pairingToken, async (response) => {
       const result: Partial<BridgeSession> = await response.json();
       if (!result || typeof result.sessionToken !== "string" ||
           !/^[A-Za-z0-9_-]{43}$/.test(result.sessionToken) ||
           typeof result.expiresAt !== "number" || !Number.isFinite(result.expiresAt)) {
-        throw new Error("Invalid PageProbe pairing response.");
+        throw new Error("Invalid Visor pairing response.");
       }
       return { sessionToken: result.sessionToken, expiresAt: result.expiresAt };
     }).catch((error: unknown) => {
@@ -119,7 +135,7 @@ export function createPageProbeBridge({
     const { sessionToken, expiresAt } = await currentSession;
     if (Date.now() >= expiresAt) {
       if (session === currentSession) session = undefined;
-      throw new Error("PageProbe session expired. Pair again with a valid token.");
+      throw new Error("Visor session expired. Pair again with a valid token.");
     }
     try {
       await request(method, path, sessionToken, () => undefined, payload);

@@ -35,6 +35,7 @@ export const DEFAULT_PROBE_PREFERENCES: Readonly<Required<ProbePreferences>> = O
   animationScope: "page",
   pauseVideos: true,
   exportFormat: "markdown",
+  exportDetail: "compact",
   exportTemplate: "",
   inspectShortcut: "Alt+Shift+I",
 });
@@ -75,6 +76,7 @@ const ALLOWED_PREFERENCE_KEYS = new Set<string>([
   "animationScope",
   "pauseVideos",
   "exportFormat",
+  "exportDetail",
   "exportTemplate",
   "inspectShortcut",
 ]);
@@ -131,6 +133,9 @@ export function normalizePreferences(
   const exportFormat = VALID_EXPORT_FORMATS.has(input.exportFormat as "markdown" | "json")
     ? (input.exportFormat as "markdown" | "json")
     : DEFAULT_PROBE_PREFERENCES.exportFormat;
+  const exportDetail = input.exportDetail === "compact" || input.exportDetail === "detailed"
+    ? input.exportDetail
+    : input.contextDetail === "detailed" ? "detailed" : DEFAULT_PROBE_PREFERENCES.exportDetail;
   const exportTemplate = typeof input.exportTemplate === "string"
     ? sanitizeTemplate(input.exportTemplate)
     : DEFAULT_PROBE_PREFERENCES.exportTemplate;
@@ -147,6 +152,7 @@ export function normalizePreferences(
     animationScope,
     pauseVideos,
     exportFormat,
+    exportDetail,
     exportTemplate,
     inspectShortcut,
   };
@@ -202,6 +208,9 @@ function validatePreferencesCandidate(
   }
   if (raw.exportFormat !== undefined && !VALID_EXPORT_FORMATS.has(raw.exportFormat as "markdown" | "json")) {
     return { ok: false, error: "Invalid exportFormat value." };
+  }
+  if (raw.exportDetail !== undefined && raw.exportDetail !== "compact" && raw.exportDetail !== "detailed") {
+    return { ok: false, error: "Invalid exportDetail value." };
   }
   if (raw.exportTemplate !== undefined) {
     if (typeof raw.exportTemplate !== "string") {
@@ -372,7 +381,7 @@ export function importSettingsJson(rawJson: string): SettingsImportResult {
   }
   const trimmed = rawJson.trim();
   if (!trimmed) {
-    return { ok: false, error: "Paste or select a PageProbe settings JSON file." };
+    return { ok: false, error: "Paste or select a Visor settings JSON file." };
   }
   if (trimmed.length > MAX_SETTINGS_JSON_BYTES) {
     return { ok: false, error: `Settings JSON exceeds the ${MAX_SETTINGS_JSON_BYTES} byte limit.` };

@@ -2,9 +2,12 @@
 
 ## React integration
 
-Import `PageProbe` from `@pageprobe/react` in a development-only client entry. Use your host's development flag to keep that entry out of production bundles. In Vite, guard the conditional import with `import.meta.env.DEV`.
+The local `visor` package exports `Visor` and `VisorProps`. Mount `<Visor />` once in a React client tree. It enables the inspector only when the bundler sets `process.env.NODE_ENV` to `development`. `endpoint` defaults to `http://127.0.0.1:4747` and accepts a loopback HTTP origin with host `localhost` or `127.0.0.1`, an optional port, and no credentials, path, query, or fragment. Use **Settings → Integrations** to pair with the runtime token. A supplied `bridge` takes precedence over `endpoint`.
 
-The current browser adapter supports React 18 and newer through `react` and `react-dom` peer dependencies; the checked-in browser demo and automated browser suite use React 19. Install compatible React packages in the host application alongside `@pageprobe/react`. Keep the inspector in a client-only/development entry in SSR frameworks. `PageProbe` emits no inspector markup during server rendering and mounts after client hydration; `enabled={false}` renders only `children` and does not load the inspector in the Vite production demo. The workspace packages are currently private and are not installable from npm.
+
+Import `PageProbe` from `@visor/react` in a development-only client entry. Use your host's development flag to keep that entry out of production bundles. In Vite, guard the conditional import with `import.meta.env.DEV`.
+
+The current browser adapter supports React 18 and newer through `react` and `react-dom` peer dependencies; the checked-in browser demo and automated browser suite use React 19. Install compatible React packages in the host application alongside `@visor/react`. Keep the inspector in a client-only/development entry in SSR frameworks. `PageProbe` emits no inspector markup during server rendering and mounts after client hydration; `enabled={false}` renders only `children` and does not load the inspector in the Vite production demo. The workspace packages are currently private and are not installable from npm.
 
 | Prop | Meaning |
 | --- | --- |
@@ -14,7 +17,7 @@ The current browser adapter supports React 18 and newer through `react` and `rea
 | `bridge` | Optional `PageProbeBridge` for snapshot and diagnostic delivery. |
 | `diagnostics` | Optional `consoleErrors` and `fetchFailures` booleans. Each defaults to off and requires a bridge. |
 | `persistence` | Optional `boolean` or `PageProbePersistenceOptions` (`enabled`, `projectId`, `sessionId`, `ttlMs`, `maxAnnotations`, `maxBytes`, `maxSessions`, `storage`, `sessionStorage`). Defaults to `true` in browser environments. |
-| `componentAdapter` | Optional `ComponentHierarchyAdapter` providing reliable framework component names/ancestors for DOM elements when available. Unknown components stay explicitly `Unknown`. |
+| `componentAdapter` | Optional `ComponentHierarchyAdapter` providing reliable framework component names/ancestors for DOM elements when available. Exports include the adapter’s component name and optional workspace-relative `sourceFile` and one-based `sourceLine` for the selected element. Missing fields are omitted. |
 | `onSnapshot` | Receives an element snapshot on a new annotation. With a bridge, it runs after the write succeeds. |
 | `onGroupSnapshot` | Receives an array of redacted element snapshots when a new area annotation is added. The group remains in browser state and uses this callback for integration. |
 | `onError` | Receives errors from the inspector, diagnostic setup or teardown, snapshot delivery, storage persistence, and snapshot callbacks. Toggle `enabled` off and back on to remount the inspector after a fatal error. |
@@ -22,7 +25,7 @@ The current browser adapter supports React 18 and newer through `react` and `rea
 A minimal local inspection component can render `<PageProbe enabled />`. To send data to the bridge, collect the pairing token at runtime and create one bridge per intended browser session.
 
 ```tsx
-import { createPageProbeBridge, PageProbe } from "@pageprobe/react";
+import { createPageProbeBridge, PageProbe } from "@visor/react";
 
 const bridge = createPageProbeBridge({ pairingToken });
 await bridge.connect();
@@ -35,7 +38,7 @@ const inspector = <PageProbe enabled bridge={bridge} />;
 
 | Export | Behavior |
 | --- | --- |
-| `createPageProbeBridge({ pairingToken, port? })` | Creates a client for `127.0.0.1`. The port defaults to `4141`. Use `connect()` to pair explicitly, or let the first write pair lazily. |
+| `createPageProbeBridge({ pairingToken, port?, endpoint? })` | Creates a loopback client. The port defaults to `4141`, and an explicit loopback HTTP endpoint overrides it. Use `connect()` to pair explicitly, or let the first write pair lazily. |
 | `createElementSnapshot(element)` | Captures a redacted `ElementSnapshot` from the DOM. |
 | `sendElementSnapshot(snapshot, bridge)` | Sends an existing snapshot through the supplied bridge. |
 | `inspectAndSendElement(element, bridge)` | Captures, sends, and returns a snapshot. |
@@ -51,9 +54,9 @@ The toolbar stores its viewport position as two offsets under `pageprobe.toolbar
 The `pageprobe` CLI listens on `http://127.0.0.1:4141` by default. Set `PAGEPROBE_PORT` or pass `--port <1–65535>` to choose another port; the CLI argument takes precedence. Its browser origin allowlist defaults to `http://localhost:5173` and `http://127.0.0.1:5173`. Set `PAGEPROBE_ALLOWED_ORIGINS` to a comma-separated list of exact HTTP(S) origins. An unset or blank value keeps the defaults; invalid nonblank origins fail startup.
 
 ```sh
-PAGEPROBE_ALLOWED_ORIGINS=http://localhost:3000 PAGEPROBE_PORT=4242 pnpm --filter @pageprobe/cli start
+PAGEPROBE_ALLOWED_ORIGINS=http://localhost:3000 PAGEPROBE_PORT=4242 pnpm --filter @visor/cli start
 # Or override PAGEPROBE_PORT for one run:
-pnpm --filter @pageprobe/cli start -- --port 4243
+pnpm --filter @visor/cli start -- --port 4243
 ```
 
 The CLI prints two independent credentials on startup:
@@ -91,3 +94,7 @@ For allowed browser origins, supported CORS preflights return `204`. Common fail
 - The bridge accepts JSON request bodies up to 32 KiB. It holds up to 32 active sessions. Each session has a 64 KiB payload budget and retains up to 10 console entries and five network failures. Limits are 30 pairing attempts per minute per bridge and 120 data requests per minute per session.
 
 See the [shared types](../packages/protocol/src/types.ts) and [server validators](../packages/cli/src/validation.ts) for exact fields and validation.
+
+## Stdio MCP integration
+
+The local `visor-mcp` package exposes `visor-mcp server [--port <port>]`. The command hosts the existing loopback bridge on port 4747 by default and uses `PAGEPROBE_PORT` and `PAGEPROBE_ALLOWED_ORIGINS`. Its default browser origins include localhost and 127.0.0.1 on ports 3000 and 5173. Pairing instructions are printed to stderr, and stdout is reserved for MCP messages. The `get_latest_snapshot` tool uses the bridge's read-only credential internally and returns the latest redacted element snapshot. Restarting the MCP process resets the bridge and credentials, following the same retention rules as the standalone bridge.

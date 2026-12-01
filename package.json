@@ -1,5 +1,5 @@
 {
-  "name": "page-probe",
+  "name": "visor-workspace",
   "version": "1.0.0",
   "private": true,
   "description": "Zero-friction visual debugging bridge and prompt generator for AI agents",

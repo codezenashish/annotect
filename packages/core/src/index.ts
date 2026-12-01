@@ -109,6 +109,7 @@ export {
   type ExportableAnnotation,
   type FeedbackContextDetail,
   type FeedbackExportAnnotation,
+  type FeedbackExportDetail,
   type FeedbackExportDocument,
   type FeedbackExportElement,
   type FeedbackExportFormat,
@@ -122,13 +123,15 @@ export {
   DEFAULT_HIERARCHY_MAX_COMPONENT_ANCESTORS,
   DEFAULT_HIERARCHY_MAX_NODES,
   captureElementHierarchy,
+  captureElementComponent,
   type CaptureHierarchyOptions,
   type ComponentHierarchyAdapter,
   type ComponentHierarchyAdapterResult,
   type ComponentHierarchyEntry,
   type ComponentHierarchyInfo,
   type ComponentResolutionStatus,
+  type ComponentSourceMetadata,
   type DomHierarchyNode,
   type ElementHierarchySnapshot,
 } from "./hierarchy.js";
-export type { ElementSnapshot } from "@pageprobe/protocol";
+export type { ElementSnapshot } from "@visor/protocol";

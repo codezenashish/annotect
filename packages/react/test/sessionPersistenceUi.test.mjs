@@ -6,7 +6,7 @@ import {
   createAnnotationSessionPersistence,
   createAnnotationStore,
   resolveAnnotationTargetState,
-} from "@pageprobe/core";
+} from "@visor/core";
 import { AnnotationPopover } from "../dist/AnnotationPopover.js";
 import { ClearDialog } from "../dist/ClearDialog.js";
 import { InspectToolbar } from "../dist/InspectToolbar.js";
