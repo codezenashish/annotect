@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { AnimationPauseScope, FeedbackContextDetail, FeedbackExportDetail, FeedbackExportFormat } from "@visor/core";
+import type { AnimationPauseScope, FeedbackContextDetail, FeedbackExportDetail, FeedbackExportFormat } from "@annotect/core";
 import { readMediaQuery } from "./runtimeGuards.js";
 
 export const accentOptions = [

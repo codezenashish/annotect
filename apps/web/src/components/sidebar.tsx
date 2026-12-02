@@ -4,7 +4,6 @@ import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useRef, useState } from "react";
 import { docsResources, docsSections } from "@/lib/docs-navigation";
-import { ThemeSelect } from "@/components/theme-select";
 import { cn } from "@/lib/utils";
 
 const linkClass = "flex min-h-11 items-center rounded-sm py-1 text-sm leading-snug text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=location]:font-semibold aria-[current=location]:text-primary md:min-h-8";
@@ -60,7 +59,6 @@ export function Sidebar({ activeId }: { activeId: string }) {
             ))}
           </ul>
         </div>
-        <ThemeSelect />
       </nav>
     </aside>
   );

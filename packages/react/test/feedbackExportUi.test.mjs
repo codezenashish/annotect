@@ -147,7 +147,7 @@ test("ExportFallbackDialog is SSR-safe when document is unavailable", () => {
     createElement(ExportFallbackDialog, {
       appearance: baseAppearance,
       exportData: {
-        content: "# Visor UI Feedback Export",
+        content: "# Annotect UI Feedback Export",
         format: "markdown",
         reason: "Clipboard API unavailable",
         scope: "all",

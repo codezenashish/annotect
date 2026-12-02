@@ -10,7 +10,7 @@ export function inspectionChildren(element: Element) {
 
 export function isInspectorUI(element: Element) {
   for (let ancestor: Element | null = element; ancestor; ancestor = inspectionParent(ancestor)) {
-    if (ancestor.hasAttribute("data-pageprobe-ui")) return true;
+    if (ancestor.hasAttribute("data-annotect-ui")) return true;
   }
   return false;
 }
@@ -19,7 +19,7 @@ export function inspectionTargetFromEvent(event: Event) {
   const path = event.composedPath();
   const target = path[0];
   return target instanceof Element && !path.some((node) =>
-    node instanceof Element && node.hasAttribute("data-pageprobe-ui"),
+    node instanceof Element && node.hasAttribute("data-annotect-ui"),
   ) ? target : null;
 }
 
@@ -60,7 +60,7 @@ function firstRendered(elements: Element[]) {
   const pending = elements.reverse();
   while (pending.length) {
     const element = pending.pop()!;
-    if (element.hasAttribute("data-pageprobe-ui")) continue;
+    if (element.hasAttribute("data-annotect-ui")) continue;
     const style = getComputedStyle(element);
     if (style.display === "none" || style.contentVisibility === "hidden" || style.opacity === "0") continue;
     if (isRendered(element, style)) return element;

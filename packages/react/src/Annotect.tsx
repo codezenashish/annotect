@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { createPageProbeBridge, type PageProbeBridge } from "@visor/core";
-import { BRIDGE_HOST, DEFAULT_MCP_BRIDGE_PORT } from "@visor/protocol";
-import { PageProbe, type PageProbeProps } from "./PageProbe.js";
+import { createAnnotectBridge, type AnnotectBridge } from "@annotect/core";
+import { BRIDGE_HOST, DEFAULT_MCP_BRIDGE_PORT } from "@annotect/protocol";
+import { AnnotectInspector, type AnnotectInspectorProps } from "./AnnotectInspector.js";
 
 declare const process: { env: { NODE_ENV?: string } };
 
-export type VisorProps = Omit<PageProbeProps, "enabled" | "bridgeControls"> & {
+export type AnnotectProps = Omit<AnnotectInspectorProps, "enabled" | "bridgeControls"> & {
+  /** Enable the browser-only inspector in a public demo, including production builds. */
+  demo?: boolean;
   endpoint?: string;
 };
 
@@ -19,15 +21,21 @@ function isDevelopment() {
   }
 }
 
-export function Visor({ endpoint = `http://${BRIDGE_HOST}:${DEFAULT_MCP_BRIDGE_PORT}`, ...props }: VisorProps) {
+export function Annotect({
+  demo = false,
+  endpoint = `http://${BRIDGE_HOST}:${DEFAULT_MCP_BRIDGE_PORT}`,
+  bridge,
+  ...props
+}: AnnotectProps) {
+  if (demo) return <AnnotectInspector {...props} enabled />;
   if (!isDevelopment()) return <>{props.children}</>;
-  if (props.bridge) return <PageProbe {...props} enabled />;
+  if (bridge) return <AnnotectInspector {...props} enabled bridge={bridge} />;
 
-  return <PairableVisor key={endpoint} endpoint={endpoint} {...props} />;
+  return <PairableAnnotect key={endpoint} endpoint={endpoint} {...props} />;
 }
 
-function PairableVisor({ endpoint, ...props }: Omit<VisorProps, "endpoint"> & { endpoint: string }) {
-  const [bridge, setBridge] = useState<PageProbeBridge>();
+function PairableAnnotect({ endpoint, ...props }: Omit<AnnotectProps, "demo" | "endpoint" | "bridge"> & { endpoint: string }) {
+  const [bridge, setBridge] = useState<AnnotectBridge>();
   const [isConnecting, setIsConnecting] = useState(false);
   const [error, setError] = useState("");
 
@@ -35,18 +43,18 @@ function PairableVisor({ endpoint, ...props }: Omit<VisorProps, "endpoint"> & { 
     setIsConnecting(true);
     setError("");
     try {
-      const nextBridge = createPageProbeBridge({ endpoint, pairingToken });
+      const nextBridge = createAnnotectBridge({ endpoint, pairingToken });
       await nextBridge.connect();
       setBridge(nextBridge);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not pair Visor.");
+      setError(cause instanceof Error ? cause.message : "Could not pair Annotect.");
     } finally {
       setIsConnecting(false);
     }
   }
 
   return (
-    <PageProbe
+    <AnnotectInspector
       {...props}
       enabled
       bridge={bridge}

@@ -1,6 +1,6 @@
 // Scoped to Preferences so the annotation and clear dialogs keep their own layout.
 export const preferencesPanelStyles: string = `
-[data-pageprobe-ui].pp-settings-panel.pp-preferences-panel {
+[data-annotect-ui].pp-settings-panel.pp-preferences-panel {
   --pp-control-size: var(--pp-control-size-lg);
   --pp-preferences-surface: var(--pp-toolbar-surface);
   --pp-preferences-accent: var(--pp-success);
@@ -10,14 +10,14 @@ export const preferencesPanelStyles: string = `
   font-size: var(--pp-text-xs);
 }
 
-[data-pageprobe-ui].pp-settings-panel.pp-preferences-panel[data-open="true"] {
+[data-annotect-ui].pp-settings-panel.pp-preferences-panel[data-open="true"] {
   opacity: 1;
   visibility: visible;
   translate: none;
   transition: none;
 }
 
-[data-pageprobe-ui].pp-preferences-panel[data-theme="dark"] {
+[data-annotect-ui].pp-preferences-panel[data-theme="dark"] {
   --pp-preferences-accent: var(--pp-toolbar-lime);
   --pp-preferences-lime-foreground: var(--pp-accent-foreground);
 }

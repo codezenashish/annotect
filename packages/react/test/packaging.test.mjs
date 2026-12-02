@@ -13,7 +13,7 @@ function readJson(filePath) {
   return JSON.parse(readFileSync(filePath, "utf8"));
 }
 
-test("@visor/react manifest, style .d.ts types, orphan-free dist, and pack list stay clean", async () => {
+test("@annotect/react manifest, style .d.ts types, orphan-free dist, and pack list stay clean", async () => {
   const pkg = readJson(path.join(packageDir, "package.json"));
   assert.equal(pkg.private, true);
   assert.equal(pkg.license, "MIT");
@@ -46,7 +46,7 @@ test("@visor/react manifest, style .d.ts types, orphan-free dist, and pack list 
   for (const file of distFiles) {
     if (file === "annotation.css") continue;
     const stem = file.replace(/\.(d\.ts\.map|d\.ts|js\.map|js)$/, "");
-    assert.ok(srcStems.has(stem), `Unexpected orphan dist artifact in @visor/react: dist/${file}`);
+    assert.ok(srcStems.has(stem), `Unexpected orphan dist artifact in @annotect/react: dist/${file}`);
     if (file.endsWith(".map")) {
       const map = readJson(path.join(distDir, file));
       assert.equal(map.sourcesContent, undefined, `Unexpected sourcesContent in dist/${file}`);
@@ -79,8 +79,8 @@ test("@visor/react manifest, style .d.ts types, orphan-free dist, and pack list 
   assert.ok(packedFiles.includes("dist/designTokens.d.ts"));
   for (const file of packedFiles) {
     assert.ok(
-      file === "package.json" || file === "LICENSE" || file.startsWith("dist/"),
-      `Unexpected packed file in @visor/react: ${file}`,
+      file === "package.json" || file === "LICENSE" || file === "README.md" || file.startsWith("dist/"),
+      `Unexpected packed file in @annotect/react: ${file}`,
     );
   }
 });

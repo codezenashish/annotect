@@ -1,5 +1,5 @@
 :host,
-:where([data-pageprobe-ui], [data-pageprobe-demo])[data-theme] {
+:where([data-annotect-ui], [data-annotect-demo])[data-theme] {
   /* Typography */
   --pp-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --pp-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
@@ -54,7 +54,7 @@
 
 /* Dark theme */
 :host([data-theme="dark"]),
-:where([data-pageprobe-ui], [data-pageprobe-demo])[data-theme="dark"] {
+:where([data-annotect-ui], [data-annotect-demo])[data-theme="dark"] {
   color-scheme: dark;
 
   --pp-bg: #17191d;
@@ -102,7 +102,7 @@
 
 /* Light theme */
 :host([data-theme="light"]),
-:where([data-pageprobe-ui], [data-pageprobe-demo])[data-theme="light"] {
+:where([data-annotect-ui], [data-annotect-demo])[data-theme="light"] {
   color-scheme: light;
 
   --pp-bg: #f5f6f8;
@@ -150,28 +150,28 @@
 
 /* Accent choices preserve readable foregrounds in both themes. */
 :host([data-accent="mint"]),
-:where([data-pageprobe-ui])[data-accent="mint"] {
+:where([data-annotect-ui])[data-accent="mint"] {
   --pp-marker-color: var(--pp-marker-green);
 }
 :host([data-accent="violet"]),
-:where([data-pageprobe-ui])[data-accent="violet"] {
+:where([data-annotect-ui])[data-accent="violet"] {
   --pp-marker-color: var(--pp-marker-purple);
 }
 :host([data-accent="coral"]),
-:where([data-pageprobe-ui])[data-accent="coral"] {
+:where([data-annotect-ui])[data-accent="coral"] {
   --pp-marker-color: var(--pp-marker-red);
 }
 
 :host([data-accent]:not([data-accent="azure"])),
-:where([data-pageprobe-ui])[data-accent]:not([data-accent="azure"]) {
+:where([data-annotect-ui])[data-accent]:not([data-accent="azure"]) {
   --pp-accent: color-mix(in srgb, var(--pp-marker-color), var(--pp-text) 35%);
   --pp-accent-hover: color-mix(in srgb, var(--pp-marker-color), var(--pp-text) 45%);
   --pp-accent-soft: color-mix(in srgb, var(--pp-accent) 14%, var(--pp-surface));
   --pp-focus-ring: color-mix(in srgb, var(--pp-accent) 28%, var(--pp-bg));
 }
 
-[data-pageprobe-ui].pp-panel,
-[data-pageprobe-ui] .pp-panel {
+[data-annotect-ui].pp-panel,
+[data-annotect-ui] .pp-panel {
   background-color: var(--pp-surface);
   border: 1px solid var(--pp-border);
   color: var(--pp-text);
@@ -181,7 +181,7 @@
 /* Accessibility */
 @media (prefers-reduced-motion: reduce) {
   :host,
-  :where([data-pageprobe-ui], [data-pageprobe-demo])[data-theme] {
+  :where([data-annotect-ui], [data-annotect-demo])[data-theme] {
     --pp-duration-fast: 0ms;
     --pp-duration-normal: 0ms;
     --pp-duration-slow: 0ms;

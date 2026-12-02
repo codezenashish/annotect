@@ -72,7 +72,7 @@ function installDom(context, rootChildren) {
   return { doc, body, ShadowRootClass: globals.ShadowRoot };
 }
 
-test("captures DOM ancestor/child context, excludes Visor/scripts, and marks unknown component names explicitly", (context) => {
+test("captures DOM ancestor/child context, excludes Annotect/scripts, and marks unknown component names explicitly", (context) => {
   const icon = createElement("svg", { className: "icon" });
   const textSpan = createElement("span", { className: "label" });
   const hiddenScript = createElement("script");
@@ -81,8 +81,8 @@ test("captures DOM ancestor/child context, excludes Visor/scripts, and marks unk
     className: "primary",
     children: [icon, textSpan, hiddenScript],
   });
-  const visorOverlay = createElement("div", { attributes: { "data-pageprobe-ui": "" } });
-  const card = createElement("section", { className: "card", children: [button, visorOverlay] });
+  const annotectOverlay = createElement("div", { attributes: { "data-annotect-ui": "" } });
+  const card = createElement("section", { className: "card", children: [button, annotectOverlay] });
   const main = createElement("main", { children: [card] });
 
   installDom(context, [main]);

@@ -3,7 +3,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { pathToFileURL } from "node:url";
 import { realpathSync } from "node:fs";
-import { BRIDGE_HOST, DEFAULT_SERVER_PORT, MAX_BRIDGE_BODY_BYTES } from "@visor/protocol";
+import { BRIDGE_HOST, DEFAULT_SERVER_PORT, MAX_BRIDGE_BODY_BYTES } from "@annotect/protocol";
 import { SnapshotStore } from "./store.js";
 import { isDiagnosticLog, isElementSnapshot, isNetworkFailure } from "./validation.js";
 
@@ -108,10 +108,10 @@ function validateOrigins(origins: readonly string[]) {
     try {
       url = new URL(origin);
     } catch {
-      throw new Error("Visor allowed origins must be valid exact HTTP(S) origins.");
+      throw new Error("Annotect allowed origins must be valid exact HTTP(S) origins.");
     }
     if (!["http:", "https:"].includes(url.protocol) || url.origin !== origin) {
-      throw new Error("Visor allowed origins must be exact HTTP(S) origins.");
+      throw new Error("Annotect allowed origins must be exact HTTP(S) origins.");
     }
     return origin;
   }));
@@ -119,7 +119,7 @@ function validateOrigins(origins: readonly string[]) {
 
 export function resolveServerPort(
   args: readonly string[],
-  configuredPort = process.env.PAGEPROBE_PORT,
+  configuredPort = process.env.ANNOTECT_PORT,
   defaultPort = DEFAULT_SERVER_PORT,
 ): number {
   let argumentPort: string | undefined;
@@ -127,18 +127,18 @@ export function resolveServerPort(
     const argument = args[index];
     if (argument === "--port") argumentPort = args[++index] ?? "";
     else if (argument.startsWith("--port=")) argumentPort = argument.slice("--port=".length);
-    else throw new Error(`Unknown Visor CLI option: ${argument}`);
+    else throw new Error(`Unknown Annotect CLI option: ${argument}`);
   }
   const value = argumentPort ?? configuredPort ?? String(defaultPort);
-  if (!/^\d+$/.test(value)) throw new Error("Visor port must be an integer from 1 to 65535.");
+  if (!/^\d+$/.test(value)) throw new Error("Annotect port must be an integer from 1 to 65535.");
   const port = Number(value);
   if (!Number.isSafeInteger(port) || port < 1 || port > 65535) {
-    throw new Error("Visor port must be an integer from 1 to 65535.");
+    throw new Error("Annotect port must be an integer from 1 to 65535.");
   }
   return port;
 }
 
-export function resolveAllowedOrigins(value = process.env.PAGEPROBE_ALLOWED_ORIGINS): readonly string[] {
+export function resolveAllowedOrigins(value = process.env.ANNOTECT_ALLOWED_ORIGINS): readonly string[] {
   if (value === undefined || value.trim() === "") return DEFAULT_ORIGINS;
   const origins = value.split(",").map((origin) => origin.trim()).filter(Boolean);
   if (origins.length === 0) return DEFAULT_ORIGINS;
@@ -151,17 +151,17 @@ export function startServer(
   { pairingToken, readToken, readTokenTtlMs = SESSION_LIFETIME_MS, allowedOrigins = DEFAULT_ORIGINS }: BridgeOptions,
 ): ReturnType<typeof createServer> {
   if (!/^[A-Za-z0-9_-]{32,128}$/.test(pairingToken)) {
-    throw new Error("Visor requires a random pairing token of at least 32 URL-safe characters.");
+    throw new Error("Annotect requires a random pairing token of at least 32 URL-safe characters.");
   }
   if (readToken !== undefined) {
     if (!/^[A-Za-z0-9_-]{32,128}$/.test(readToken)) {
-      throw new Error("Visor requires a random reader token of at least 32 URL-safe characters.");
+      throw new Error("Annotect requires a random reader token of at least 32 URL-safe characters.");
     }
     if (readToken === pairingToken) {
-      throw new Error("Visor reader token must differ from pairing token.");
+      throw new Error("Annotect reader token must differ from pairing token.");
     }
     if (!Number.isFinite(readTokenTtlMs) || readTokenTtlMs <= 0) {
-      throw new Error("Visor reader token TTL must be a positive number.");
+      throw new Error("Annotect reader token TTL must be a positive number.");
     }
   }
   const origins = validateOrigins(allowedOrigins);
@@ -339,7 +339,7 @@ export function startServer(
       session.store.saveNetworkFailure(body);
       latestDiagnosticsSessionKey = sessionKey;
     } else {
-      throw new RequestError(400, "Invalid Visor payload.");
+      throw new RequestError(400, "Invalid Annotect payload.");
     }
     sendJson(response, 201, { saved: true });
   }
@@ -355,7 +355,7 @@ export function startServer(
     request.on("error", () => {});
     void handleRequest(request, response).catch((error: unknown) => {
       if (error instanceof RequestError) sendJson(response, error.status, { error: error.message });
-      else sendJson(response, 500, { error: "Visor could not process the request." });
+      else sendJson(response, 500, { error: "Annotect could not process the request." });
     });
   });
   server.maxConnections = 64;
@@ -367,33 +367,37 @@ export function startServer(
   return server;
 }
 
-if (process.argv[1] && pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url) {
+export function runBridge(args: string[]) {
   let port: number;
   let allowedOrigins: readonly string[];
   try {
-    port = resolveServerPort(process.argv.slice(2));
+    port = resolveServerPort(args);
     allowedOrigins = resolveAllowedOrigins();
   } catch (error) {
-    console.error(error instanceof Error ? error.message : "Visor bridge configuration is invalid.");
+    console.error(error instanceof Error ? error.message : "Annotect bridge configuration is invalid.");
     process.exitCode = 1;
+    return;
   }
-  if (process.exitCode !== 1) {
+
   const pairingToken = randomBytes(32).toString("base64url");
   let readToken = randomBytes(32).toString("base64url");
   while (readToken === pairingToken) {
     readToken = randomBytes(32).toString("base64url");
   }
-  const server = startServer(port!, { pairingToken, readToken, allowedOrigins: allowedOrigins! });
+  const server = startServer(port, { pairingToken, readToken, allowedOrigins: allowedOrigins });
   server.once("error", (error: NodeJS.ErrnoException) => {
     console.error(error.code === "EADDRINUSE"
-      ? `Visor could not start: port ${port!} is already in use. Choose another port with --port or PAGEPROBE_PORT.`
-      : `Visor could not start: ${error.message}`);
+      ? `Annotect could not start: port ${port} is already in use. Choose another port with --port or ANNOTECT_PORT.`
+      : `Annotect could not start: ${error.message}`);
     process.exitCode = 1;
   });
   server.once("listening", () => {
-    console.error(`Visor bridge listening on http://${BRIDGE_HOST}:${port!}`);
+    console.error(`Annotect bridge listening on http://${BRIDGE_HOST}:${port}`);
     console.error(`Pairing token (valid for 15 minutes): ${pairingToken}`);
     console.error(`Reader token (valid for 60 minutes, read-only): ${readToken}`);
   });
-  }
+}
+
+if (process.argv[1] && pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url) {
+  runBridge(process.argv.slice(2));
 }

@@ -6,7 +6,7 @@ import {
   createAnnotationStore,
   createLiveElementRegistry,
   resolveAnnotationTargetState,
-} from "@visor/core";
+} from "@annotect/core";
 import { placeMarkers, selectVisibleAnnotations } from "../dist/AnnotationLayer.js";
 import {
   AnnotationPanel,

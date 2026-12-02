@@ -1,5 +1,5 @@
 name: Feature request
-description: Propose an improvement to PageProbe.
+description: Propose an improvement to Annotect.
 body:
   - type: textarea
     id: problem

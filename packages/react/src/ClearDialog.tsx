@@ -1,8 +1,8 @@
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useCallback, useEffect, useId, useRef, useState, type RefObject } from "react";
-import type { AnnotationRecord, AnnotationTargetState } from "@visor/core";
-import type { ProbeAppearance } from "./pageProbeAppearance.js";
+import type { AnnotationRecord, AnnotationTargetState } from "@annotect/core";
+import type { ProbeAppearance } from "./annotectAppearance.js";
 import { settingsStyles } from "./settingsStyles.js";
 import { useToolbarAnchoredDialog } from "./useToolbarAnchoredDialog.js";
 
@@ -81,7 +81,7 @@ export function ClearDialog({
     <section
       ref={panel}
       id={id}
-      data-pageprobe-ui
+      data-annotect-ui
       data-open={open}
       inert={!open}
       {...appearance}

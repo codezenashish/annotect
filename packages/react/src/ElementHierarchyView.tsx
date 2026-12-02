@@ -2,7 +2,7 @@ import { ArrowDown01Icon, ArrowUp01Icon, HierarchyIcon } from "@hugeicons/core-f
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import type { ComponentHierarchyEntry, DomHierarchyNode, ElementHierarchySnapshot } from "@visor/core";
+import type { ComponentHierarchyEntry, DomHierarchyNode, ElementHierarchySnapshot } from "@annotect/core";
 
 export interface FlattenedHierarchyRow {
   readonly node: Omit<DomHierarchyNode, "children">;

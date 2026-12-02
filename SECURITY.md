@@ -8,6 +8,6 @@ In a private report, include the affected revision, environment, impact, and a m
 
 ## Scope and handling
 
-PageProbe is under development. Report issues against the current revision and include the commit SHA. There is no published support schedule.
+Annotect is under development. Report issues against the current revision and include the commit SHA. There is no published support schedule.
 
-The HTTP bridge is designed for local development. Keep it on loopback and restrict configured browser origins to development apps you trust. Treat pairing and session tokens as secrets. Diagnostics may contain sensitive log text or URL paths even after redaction. Enable capture only in an appropriate development environment and mark sensitive regions with `data-pageprobe-private`. See the [API reference](docs/API.md) for authentication, redaction, and retention details.
+The HTTP bridge is designed for local development. Keep it on loopback and restrict configured browser origins to development apps you trust. Treat pairing and session tokens as secrets. Diagnostics may contain sensitive log text or URL paths even after redaction. Enable capture only in an appropriate development environment and mark sensitive regions with `data-annotect-private`. See the [API reference](docs/API.md) for authentication, redaction, and retention details.

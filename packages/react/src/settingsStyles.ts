@@ -1,5 +1,5 @@
 export const settingsStyles: string = `
-[data-pageprobe-ui].pp-settings-panel {
+[data-annotect-ui].pp-settings-panel {
   --pp-control-size: 32px;
   --pp-radius-sm: 10px;
   position: fixed;
@@ -34,7 +34,7 @@ export const settingsStyles: string = `
   border: 0;
 }
 
-[data-pageprobe-ui].pp-settings-panel[data-open="true"] {
+[data-annotect-ui].pp-settings-panel[data-open="true"] {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -43,7 +43,7 @@ export const settingsStyles: string = `
 }
 
 @starting-style {
-  [data-pageprobe-ui].pp-settings-panel[data-open="true"] {
+  [data-annotect-ui].pp-settings-panel[data-open="true"] {
     opacity: 0;
     translate: 0 6px;
   }
@@ -599,7 +599,7 @@ export const settingsStyles: string = `
   cursor: default !important;
 }
 
-[data-pageprobe-ui].pp-panel-dialog {
+[data-annotect-ui].pp-panel-dialog {
   width: min(390px, var(--pp-settings-width, calc(100vw - 16px)));
 }
 
@@ -941,7 +941,7 @@ export const settingsStyles: string = `
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-pageprobe-ui].pp-settings-panel[data-open] { transition: none; translate: none; }
+  [data-annotect-ui].pp-settings-panel[data-open] { transition: none; translate: none; }
   .pp-settings-panel *, .pp-settings-panel *::before, .pp-settings-panel *::after { transition: none; }
   .pp-setting-swatch:hover > span { scale: none; }
 }

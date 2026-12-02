@@ -4,12 +4,12 @@ import { motion, useReducedMotion } from "motion/react";
 import { memo, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { InspectionOutline } from "./InspectionOutline.js";
-import { describeElement, inspectionTargetAtPoint, inspectionTargetFromEvent, scrollClip, visibleBounds } from "@visor/core";
+import { describeElement, inspectionTargetAtPoint, inspectionTargetFromEvent, scrollClip, visibleBounds } from "@annotect/core";
 import { designTokens } from "./designTokens.js";
 import { useGeometryScheduler } from "./geometrySchedulerContext.js";
 import { hoverInspectorStyles, inspectCursorStyles } from "./hoverInspectorStyles.js";
 import { outlineStyles, overlayHostStyles } from "./outlineStyles.js";
-import type { ContextDetailLevel, ProbeAppearance } from "./pageProbeAppearance.js";
+import type { ContextDetailLevel, ProbeAppearance } from "./annotectAppearance.js";
 import { ShadowOverlay } from "./ShadowOverlay.js";
 
 type Point = { x: number; y: number };
@@ -194,14 +194,14 @@ export function HoverInspector({ hiddenTargets, paused, appearance, showOutline,
   }, [isTargetVisible, keyboardTarget, showTooltip, tooltipNode, visibleRect]);
 
   const cursorStyle = typeof document !== "undefined" && document.head
-    ? createPortal(<style data-pageprobe-ui="">{inspectCursorStyles}</style>, document.head)
-    : <style data-pageprobe-ui="">{inspectCursorStyles}</style>;
+    ? createPortal(<style data-annotect-ui="">{inspectCursorStyles}</style>, document.head)
+    : <style data-annotect-ui="">{inspectCursorStyles}</style>;
 
   return (
     <>
       {cursorStyle}
       <ShadowOverlay appearance={appearance} ariaHidden styles={isolatedHoverStyles}>
-        <div className="pp-hover-inspector" data-pageprobe-ui="" {...appearance} aria-hidden="true" dir="ltr">
+        <div className="pp-hover-inspector" data-annotect-ui="" {...appearance} aria-hidden="true" dir="ltr">
           {visibleFrame && (
             <>
               {showOutline && (

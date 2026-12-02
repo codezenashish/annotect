@@ -1,6 +1,7 @@
+import { integrationPath, test, marketingTestOrigin } from "./fixtures/integration";
 import { spawn } from "node:child_process";
 import path from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 function runNodeScript(
   script: string,
@@ -28,6 +29,7 @@ function runNodeScript(
 async function startBridgeProcess() {
   const child = spawn(process.execPath, ["packages/cli/dist/index.js"], {
     cwd: process.cwd(),
+    env: { ...process.env, ANNOTECT_ALLOWED_ORIGINS: marketingTestOrigin },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let output = "";
@@ -66,9 +68,9 @@ async function startBridgeProcess() {
   };
 }
 
-test.describe("Visor baseline regression suite", () => {
+test.describe("Annotect baseline regression suite", () => {
   test("StrictMode animation pause & resume toggles state and pauses CSS @keyframes (BUG-01)", async ({ page }) => {
-    await page.goto("/");
+    await page.goto(integrationPath);
     await page.evaluate(() => {
       const style = document.createElement("style");
       style.textContent = "@keyframes pp-test-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }";
@@ -79,7 +81,7 @@ test.describe("Visor baseline regression suite", () => {
       document.body.appendChild(spinner);
     });
 
-    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+    await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
     const pauseButton = page.getByRole("button", { name: "Pause website animations" });
     await pauseButton.click();
 
@@ -105,14 +107,14 @@ test.describe("Visor baseline regression suite", () => {
   });
 
   test("Host CSS overrides with !important do not leak into InspectToolbar buttons (BUG-04)", async ({ page }) => {
-    await page.goto("/");
+    await page.goto(integrationPath);
     await page.evaluate(() => {
       const style = document.createElement("style");
       style.textContent = "button { font-size: 28px !important; letter-spacing: 5px !important; }";
       document.head.appendChild(style);
     });
 
-    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+    await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
     const inspectButton = page.getByRole("button", { name: "Inspect", exact: true });
     await expect(inspectButton).toBeVisible();
 
@@ -129,8 +131,8 @@ test.describe("Visor baseline regression suite", () => {
   });
 
   test("Top-left corner preset stays anchored within 2px on collapse and re-expand (BUG-03)", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+    await page.goto(integrationPath);
+    await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
     await page.getByRole("button", { name: "Settings" }).click();
     await page.getByRole("tab", { name: "Appearance" }).click();
     await page.getByText("Toolbar position", { exact: true }).click();
@@ -138,39 +140,39 @@ test.describe("Visor baseline regression suite", () => {
     await page.getByRole("button", { name: "Close settings" }).click();
     await page.waitForTimeout(350);
 
-    const toolbar = page.locator('[role="group"][aria-label="Visor"]');
+    const toolbar = page.locator('[role="group"][aria-label="Annotect"]');
     const expandedBox = await toolbar.boundingBox();
     expect(expandedBox).not.toBeNull();
 
-    await page.getByRole("button", { name: "Collapse Visor toolbar" }).click();
+    await page.getByRole("button", { name: "Collapse Annotect toolbar" }).click();
     await page.waitForTimeout(350);
 
     const collapsedBox = await toolbar.boundingBox();
     expect(collapsedBox).not.toBeNull();
     expect(Math.abs(collapsedBox!.x - expandedBox!.x)).toBeLessThanOrEqual(2);
-    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+    await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
     await page.waitForTimeout(350);
     const reExpandedBox = await toolbar.boundingBox();
     expect(reExpandedBox).not.toBeNull();
     expect(Math.abs(reExpandedBox!.x - expandedBox!.x)).toBeLessThanOrEqual(2);
     await page.reload();
-    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+    await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
     await page.waitForTimeout(350);
-    const reloadedBox = await page.locator('[role="group"][aria-label="Visor"]').boundingBox();
+    const reloadedBox = await page.locator('[role="group"][aria-label="Annotect"]').boundingBox();
     expect(reloadedBox).not.toBeNull();
     expect(Math.abs(reloadedBox!.x - expandedBox!.x)).toBeLessThanOrEqual(2);
   });
 
   test("All toolbar corner presets remain anchored across viewport resize", async ({ page }) => {
     for (const corner of ["Top left", "Top right", "Bottom left", "Bottom right"]) {
-      await page.goto("/");
-      await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+      await page.goto(integrationPath);
+      await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await page.getByRole("tab", { name: "Appearance" }).click();
       await page.getByText("Toolbar position", { exact: true }).click();
       await page.getByRole("button", { name: corner, exact: true }).click();
       await page.waitForTimeout(80);
-      const toolbar = page.locator('[role="group"][aria-label="Visor"]');
+      const toolbar = page.locator('[role="group"][aria-label="Annotect"]');
       const box = await toolbar.boundingBox();
       expect(box).not.toBeNull();
       const { width, height } = page.viewportSize()!;
@@ -189,8 +191,8 @@ test.describe("Visor baseline regression suite", () => {
   });
 
   test("Space exits Inspect and Ctrl+Z undoes with Inspect off (BUG-06)", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+    await page.goto(integrationPath);
+    await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
     const inspectButton = page.getByRole("button", { name: "Inspect", exact: true });
     if ((await inspectButton.getAttribute("aria-pressed")) !== "true") await inspectButton.click();
     await expect(inspectButton).toHaveAttribute("aria-pressed", "true");
@@ -213,8 +215,8 @@ test.describe("Visor baseline regression suite", () => {
   });
 
   test("Annotation lifecycle, session persistence across reload, and Delete session", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+    await page.goto(integrationPath);
+    await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
     const inspectButton = page.getByRole("button", { name: "Inspect", exact: true });
     if ((await inspectButton.getAttribute("aria-pressed")) !== "true") {
       await inspectButton.click();
@@ -232,7 +234,7 @@ test.describe("Visor baseline regression suite", () => {
     await page.reload();
     await expect(page.locator(".pp-annotation-count")).toContainText("1");
 
-    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+    await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
     await page.getByRole("button", { name: "Settings" }).click();
     await page.getByRole("tab", { name: "Integrations" }).click();
     await page.getByRole("button", { name: "Delete session" }).click();
@@ -254,8 +256,8 @@ test.describe("Visor baseline regression suite", () => {
         },
       });
     });
-    await page.goto("/");
-    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+    await page.goto(integrationPath);
+    await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
     const inspect = page.getByRole("button", { name: "Inspect", exact: true });
     if ((await inspect.getAttribute("aria-pressed")) !== "true") await inspect.click();
 
@@ -269,7 +271,7 @@ test.describe("Visor baseline regression suite", () => {
     const compact = await copiedFeedback();
     expect(compact).toContain("viewport:");
     expect(compact).not.toContain("Text preview:");
-    expect(compact).not.toContain("PageProbe");
+    expect(compact).not.toContain("AnnotectInspector");
 
     await page.getByRole("button", { name: "Settings" }).click();
     await page.getByRole("tab", { name: "Integrations" }).click();
@@ -285,14 +287,14 @@ test.describe("Visor baseline regression suite", () => {
   test("Bridge pairing, diagnostics capture, and unauthenticated read rejection", async ({ page, request }) => {
     const bridge = await startBridgeProcess();
     try {
-      await page.goto("/");
+      await page.goto(integrationPath);
       await page.getByLabel("Local bridge pairing token").fill(bridge.token);
       await page.getByRole("button", { name: "Pair bridge" }).click();
       await expect(page.getByText("Bridge paired for this tab.")).toBeVisible();
 
       await page.getByLabel("Send console errors and failed requests").check();
 
-      await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+      await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
       await page.getByRole("button", { name: "Inspectable button" }).click();
       await page.locator(".pp-annotation-popover textarea").fill("Bridge sync item");
       await page.locator("button.pp-annotation-submit").click();
@@ -311,15 +313,15 @@ test.describe("Visor baseline regression suite", () => {
     }
   });
 
-  test("SSR renderToString emits empty markup for disabled and enabled PageProbe", async () => {
+  test("SSR renderToString emits empty markup for disabled and enabled AnnotectInspector", async () => {
     const result = await runNodeScript(
       `
       import { createElement } from "react";
       import { renderToString } from "react-dom/server";
-      import { PageProbe } from "./dist/index.js";
+      import { AnnotectInspector } from "./dist/index.js";
 
-      const disabledHtml = renderToString(createElement(PageProbe, { enabled: false }));
-      const enabledHtml = renderToString(createElement(PageProbe, { enabled: true }));
+      const disabledHtml = renderToString(createElement(AnnotectInspector, { enabled: false }));
+      const enabledHtml = renderToString(createElement(AnnotectInspector, { enabled: true }));
       console.log(JSON.stringify({
         disabledLength: Buffer.byteLength(disabledHtml, "utf8"),
         enabledLength: Buffer.byteLength(enabledHtml, "utf8"),
@@ -335,16 +337,16 @@ test.describe("Visor baseline regression suite", () => {
 
   test("Mobile viewport (375x667) expanded toolbar fits within viewport without clipped controls", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto("/");
-    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+    await page.goto(integrationPath);
+    await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
     await page.waitForTimeout(350);
 
     const geometry = await page.evaluate(() => {
       const findToolbar = (): Element | null => {
-        const direct = document.querySelector('[role="group"][aria-label="Visor"]');
+        const direct = document.querySelector('[role="group"][aria-label="Annotect"]');
         if (direct) return direct;
         for (const host of document.querySelectorAll(".pp-overlay-host")) {
-          const found = host.shadowRoot?.querySelector('[role="group"][aria-label="Visor"]');
+          const found = host.shadowRoot?.querySelector('[role="group"][aria-label="Annotect"]');
           if (found) return found;
         }
         return null;
@@ -377,8 +379,8 @@ test.describe("Visor baseline regression suite", () => {
   });
 
   test("Settings close hides its wrapper and integration hints wrap", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+    await page.goto(integrationPath);
+    await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
     await page.getByRole("button", { name: "Settings" }).click();
     const panel = page.locator(".pp-preferences-panel");
     await expect(panel).toBeVisible();

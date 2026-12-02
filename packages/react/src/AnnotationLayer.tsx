@@ -16,14 +16,14 @@ import {
   type ComponentHierarchyAdapter,
   type DomHierarchyNode,
   type LiveElementRegistry,
-} from "@visor/core";
+} from "@annotect/core";
 import type { AnnotationPriority } from "./annotationTypes.js";
 import type { InspectionSelection } from "./inspectionSelection.js";
 import { annotationStyles } from "./annotationStyles.js";
 import { designTokens } from "./designTokens.js";
 import { useGeometryScheduler } from "./geometrySchedulerContext.js";
 import { outlineStyles, overlayHostStyles } from "./outlineStyles.js";
-import type { ContextDetailLevel, ProbeAppearance } from "./pageProbeAppearance.js";
+import type { ContextDetailLevel, ProbeAppearance } from "./annotectAppearance.js";
 import { ShadowOverlay } from "./ShadowOverlay.js";
 
 const isolatedAnnotationStyles = overlayHostStyles + designTokens + outlineStyles + annotationStyles;
@@ -181,7 +181,7 @@ function useAnnotationGeometry(
   }));
 
   useLayoutEffect(() => {
-    if (!layerNode) return;
+    if (!layerNode || targets.size === 0) return;
     const style = getComputedStyle(layerNode);
     const markerSize = (parseFloat(style.getPropertyValue("--pp-space-3")) || 12) * 2;
     const markerGap = parseFloat(style.getPropertyValue("--pp-space-1")) || 4;
@@ -385,8 +385,8 @@ export function AnnotationLayer({
 
   return (
     <ShadowOverlay appearance={appearance} styles={isolatedAnnotationStyles}>
-      <div ref={setLayerNode} className="pp-annotation-layer" data-pageprobe-ui="" {...appearance} dir="ltr">
-        <div className="pp-hover-inspector pp-annotation-outlines" data-pageprobe-ui="" aria-hidden="true">
+      <div ref={setLayerNode} className="pp-annotation-layer" data-annotect-ui="" {...appearance} dir="ltr">
+        <div className="pp-hover-inspector pp-annotation-outlines" data-annotect-ui="" aria-hidden="true">
           {visibleAnnotations.map((annotation) => (
             <SelectionOutline
               key={annotation.id}

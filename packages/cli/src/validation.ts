@@ -5,7 +5,7 @@ import {
   type DiagnosticLog,
   type ElementSnapshot,
   type NetworkFailure,
-} from "@visor/protocol";
+} from "@annotect/protocol";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

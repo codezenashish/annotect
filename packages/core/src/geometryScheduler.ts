@@ -39,7 +39,7 @@ function isElementNode(node: unknown): node is Element {
 function isInspectorEvent(event: Event): boolean {
   if (typeof event.composedPath === "function") {
     for (const node of event.composedPath()) {
-      if (isElementNode(node) && node.hasAttribute("data-pageprobe-ui")) return true;
+      if (isElementNode(node) && node.hasAttribute("data-annotect-ui")) return true;
     }
     return false;
   }
@@ -64,7 +64,7 @@ function isHostMutation(record: MutationRecord): boolean {
     const added = Array.from(record.addedNodes ?? []);
     const removed = Array.from(record.removedNodes ?? []);
     const touched = [...added, ...removed];
-    if (touched.length > 0 && touched.every((node) => isElementNode(node) && node.hasAttribute("data-pageprobe-ui"))) {
+    if (touched.length > 0 && touched.every((node) => isElementNode(node) && node.hasAttribute("data-annotect-ui"))) {
       return false;
     }
   }

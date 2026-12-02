@@ -282,7 +282,7 @@ test("downloadFeedbackFile creates and revokes Blob URLs and degrades cleanly wh
     body: { appendChild: () => {} },
     createElement: () => link,
   };
-  globalThis.URL.createObjectURL = () => "blob:visor-test-url";
+  globalThis.URL.createObjectURL = () => "blob:annotect-test-url";
   globalThis.URL.revokeObjectURL = (url) => revoked.push(url);
 
   const result = downloadFeedbackFile('{"version":1}', {
@@ -291,9 +291,9 @@ test("downloadFeedbackFile creates and revokes Blob URLs and degrades cleanly wh
     annotationNumber: 4,
   });
 
-  assert.deepEqual(result, { ok: true, filename: "visor-annotation-4.json" });
-  assert.deepEqual(clicks, [{ href: "blob:visor-test-url", download: "visor-annotation-4.json" }]);
-  assert.deepEqual(revoked, ["blob:visor-test-url"]);
+  assert.deepEqual(result, { ok: true, filename: "annotect-annotation-4.json" });
+  assert.deepEqual(clicks, [{ href: "blob:annotect-test-url", download: "annotect-annotation-4.json" }]);
+  assert.deepEqual(revoked, ["blob:annotect-test-url"]);
 });
 
 test("Compact Markdown reduces prompt size while Detailed adds curated, escaped context", () => {

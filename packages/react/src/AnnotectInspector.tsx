@@ -30,10 +30,10 @@ import {
   type ElementSnapshot,
   type InspectionDirection,
   type LiveElementRegistry,
-  type PageProbeBridge,
+  type AnnotectBridge,
   type SessionPersistenceLoadResult,
   type StorageLike,
-} from "@visor/core";
+} from "@annotect/core";
 import { HoverInspector } from "./HoverInspector.js";
 import { AnnotationLayer, type AnnotationDraft } from "./AnnotationLayer.js";
 import type { AnnotationPriority } from "./annotationTypes.js";
@@ -41,7 +41,7 @@ import { ExportFallbackDialog, type ExportFallbackState } from "./ExportFallback
 import { InspectToolbar } from "./InspectToolbar.js";
 import type { SessionPersistenceStatus, UnresolvedAnnotationEntry } from "./SettingsPanel.js";
 import { useInspectionSelection, type InspectionSelection } from "./inspectionSelection.js";
-import { useProbeAppearance, type ProbePreferences } from "./pageProbeAppearance.js";
+import { useProbeAppearance, type ProbePreferences } from "./annotectAppearance.js";
 import {
   clearStoredPreferences,
   DEFAULT_PROBE_PREFERENCES,
@@ -53,7 +53,7 @@ import { GeometrySchedulerProvider } from "./geometrySchedulerContext.js";
 import { InspectorErrorBoundary } from "./InspectorErrorBoundary.js";
 import { createCleanupRegistry, readMediaQuery, reportFailure } from "./runtimeGuards.js";
 
-export interface PageProbePersistenceOptions {
+export interface AnnotectPersistenceOptions {
   readonly enabled?: boolean;
   readonly projectId?: string;
   readonly sessionId?: string;
@@ -65,14 +65,14 @@ export interface PageProbePersistenceOptions {
   readonly sessionStorage?: StorageLike | null;
 }
 
-export interface PageProbeProps {
+export interface AnnotectInspectorProps {
   children?: ReactNode;
   enabled?: boolean;
   projectKey?: string;
-  bridge?: PageProbeBridge;
+  bridge?: AnnotectBridge;
   bridgeControls?: ReactNode;
   diagnostics?: { consoleErrors?: boolean; fetchFailures?: boolean };
-  persistence?: boolean | PageProbePersistenceOptions;
+  persistence?: boolean | AnnotectPersistenceOptions;
   componentAdapter?: ComponentHierarchyAdapter;
   onGroupSnapshot?: (snapshots: ElementSnapshot[]) => void;
   onSnapshot?: (snapshot: ElementSnapshot) => void;
@@ -99,7 +99,7 @@ interface SessionRuntimeState {
 }
 
 function readPersistenceScopeConfig(
-  persistence: PageProbeProps["persistence"],
+  persistence: AnnotectInspectorProps["persistence"],
   projectKey: string | undefined,
 ): PersistenceScopeConfig {
   const options = typeof persistence === "object" ? persistence : undefined;
@@ -139,7 +139,7 @@ function isSamePersistenceConfig(a: PersistenceScopeConfig, b: PersistenceScopeC
 
 function createPersistenceForConfig(
   scope: PersistenceScopeConfig,
-  persistence: PageProbeProps["persistence"],
+  persistence: AnnotectInspectorProps["persistence"],
   projectKey: string | undefined,
 ): AnnotationSessionPersistence | null {
   if (!scope.enabled) return null;
@@ -169,7 +169,7 @@ function loadErrorStateFromResult(initialLoad: SessionPersistenceLoadResult | nu
 
 function createSessionRuntimeState(
   scope: PersistenceScopeConfig,
-  persistenceProp: PageProbeProps["persistence"],
+  persistenceProp: AnnotectInspectorProps["persistence"],
   projectKey: string | undefined,
 ): SessionRuntimeState {
   const sessionPersistence = createPersistenceForConfig(scope, persistenceProp, projectKey);
@@ -193,7 +193,7 @@ function findLatestAnnotationSnapshot(annotations: readonly AnnotationRecord[]):
   return null;
 }
 
-export function PageProbe({ children, enabled = false, ...options }: PageProbeProps) {
+export function AnnotectInspector({ children, enabled = false, ...options }: AnnotectInspectorProps) {
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
@@ -205,16 +205,16 @@ export function PageProbe({ children, enabled = false, ...options }: PageProbePr
       {children}
       {enabled && hasMounted && (
         <InspectorErrorBoundary onError={options.onError}>
-          <ActivePageProbe {...options} />
+          <ActiveInspector {...options} />
         </InspectorErrorBoundary>
       )}
     </>
   );
 }
 
-function ActivePageProbe({
+function ActiveInspector({
   projectKey, bridge, bridgeControls, diagnostics, persistence = true, componentAdapter, onSnapshot, onGroupSnapshot, onError,
-}: Omit<PageProbeProps, "children" | "enabled">) {
+}: Omit<AnnotectInspectorProps, "children" | "enabled">) {
   const effectiveProjectKey = projectKey ?? (typeof persistence === "object" ? persistence.projectId : undefined);
   const [isInspecting, setIsInspecting] = useState(false);
   const [outlinesVisible, setOutlinesVisible] = useState(true);
@@ -285,7 +285,6 @@ function ActivePageProbe({
 
   const annotations = useSyncExternalStore(store.subscribe, store.getAnnotations, store.getAnnotations);
   const hiddenAnnotationCount = annotations.filter((annotation) => annotation.hidden).length;
-  const hasVisibleAnnotations = outlinesVisible && hiddenAnnotationCount < annotations.length;
   const animationState = useSyncExternalStore(
     animationController.subscribe,
     animationController.getState,
@@ -485,11 +484,20 @@ function ActivePageProbe({
     if (removed.length === 0) return;
     setDraft(null);
     setHighlightedAnnotationId((current) => (current && ids.includes(current) ? null : current));
+    if (keyboardTarget && removed.some(({ elements }) =>
+      elements.some((element) => liveElements.resolve(element) === keyboardTarget))) {
+      setKeyboardTarget(null);
+    }
+    copyRequestId.current++;
+    if (copyResetTimer.current) {
+      clearTimeout(copyResetTimer.current);
+      copyResetTimer.current = null;
+    }
     setFallbackExport(null);
     setCopyState("idle");
     setCopyingAnnotation(null);
     syncBridgeSnapshot(previous, store.getAnnotations(), { clearWhenEmpty: true });
-  }, [store, syncBridgeSnapshot]);
+  }, [keyboardTarget, liveElements, store, syncBridgeSnapshot]);
 
   const handleCopyExport = useCallback(async (annotationId?: string) => {
     const exported = exportFeedback(store.getAnnotations(), {
@@ -826,7 +834,8 @@ function ActivePageProbe({
           keyboardTarget={keyboardTarget} pointerTarget={pointerTarget} onPointerMove={clearKeyboardTarget} />
       )}
       <AnimatePresence>
-        {isInspecting && (hasVisibleAnnotations || draft || marquee) && (
+        {/* Keep saved overlays current while the inner editor animates out. */}
+        {isInspecting && (
           <AnnotationLayer
             key="annotations"
             annotations={annotations}
@@ -849,14 +858,7 @@ function ActivePageProbe({
               setDraft(null);
               setHighlightedAnnotationId(null);
             }}
-            onRemove={(id) => {
-              const previous = store.getAnnotations();
-              if (store.remove(id)) {
-                syncBridgeSnapshot(previous, store.getAnnotations(), { clearWhenEmpty: true });
-              }
-              setDraft(null);
-              setHighlightedAnnotationId((current) => (current === id ? null : current));
-            }}
+            onRemove={(id) => handleClear([id])}
           />
         )}
       </AnimatePresence>

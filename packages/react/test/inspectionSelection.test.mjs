@@ -335,18 +335,18 @@ test("cancels active drag cleanly on Escape, blur, lostpointercapture, pointerca
 
 test("suppresses text selection and host clicks only on host targets during inspection and cleans up on exit", (context) => {
   const hostBtn = new MockElement("button", new Rectangle(20, 20, 80, 30));
-  const visorInput = new MockElement("textarea", new Rectangle(10, 10, 100, 50), {
-    attributes: ["data-pageprobe-ui"],
+  const annotectInput = new MockElement("textarea", new Rectangle(10, 10, 100, 50), {
+    attributes: ["data-annotect-ui"],
   });
-  const env = createMockEnvironment(context, [hostBtn, visorInput]);
+  const env = createMockEnvironment(context, [hostBtn, annotectInput]);
 
   const detach = attachInspectionSelection(() => {}, () => {});
   assert.ok(env.activeListenerCount() > 0);
 
-  // Inside Visor UI: host suppression does not block pointer, click, or text selection.
-  const uiDown = env.dispatch("pointerdown", { target: visorInput, clientX: 20, clientY: 20 });
-  const uiSelect = env.dispatch("selectstart", { target: visorInput });
-  const uiClick = env.dispatch("click", { target: visorInput, clientX: 20, clientY: 20 });
+  // Inside Annotect UI: host suppression does not block pointer, click, or text selection.
+  const uiDown = env.dispatch("pointerdown", { target: annotectInput, clientX: 20, clientY: 20 });
+  const uiSelect = env.dispatch("selectstart", { target: annotectInput });
+  const uiClick = env.dispatch("click", { target: annotectInput, clientX: 20, clientY: 20 });
   assert.equal(uiDown.defaultPrevented, false);
   assert.equal(uiSelect.defaultPrevented, false);
   assert.equal(uiClick.defaultPrevented, false);

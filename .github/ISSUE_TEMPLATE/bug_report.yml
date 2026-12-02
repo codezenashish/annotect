@@ -1,5 +1,5 @@
 name: Bug report
-description: Report unexpected PageProbe behavior.
+description: Report unexpected Annotect behavior.
 body:
   - type: markdown
     attributes:

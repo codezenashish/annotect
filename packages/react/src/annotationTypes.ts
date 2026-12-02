@@ -2,4 +2,4 @@ export {
   annotationPriorities,
   type AnnotationPriority,
   type ReservedScreenshotAttachment,
-} from "@visor/core";
+} from "@annotect/core";

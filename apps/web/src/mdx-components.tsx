@@ -14,7 +14,7 @@ import {
   SmallText,
 } from "@/components/docs/mdx-layout";
 import { DocsTabs } from "@/components/docs/docs-tabs";
-import { VisorShowcase } from "@/components/web-animation";
+import { AnnotectShowcase } from "@/components/web-animation";
 import { cn } from "@/lib/utils";
 
 const components = {
@@ -43,7 +43,7 @@ const components = {
   DocTopic,
   DocsTabs,
   SmallText,
-  VisorShowcase,
+  AnnotectShowcase,
 } satisfies MDXComponents;
 
 export function useMDXComponents(): MDXComponents {

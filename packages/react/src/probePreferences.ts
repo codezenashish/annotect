@@ -5,10 +5,10 @@ import {
   type ProbeAccent,
   type ProbePreferences,
   type ProbeTheme,
-} from "./pageProbeAppearance.js";
+} from "./annotectAppearance.js";
 import type { ToolbarPosition } from "./toolbarPosition.js";
 
-export const SETTINGS_STORAGE_SCHEMA = "pageprobe.settings";
+export const SETTINGS_STORAGE_SCHEMA = "annotect.settings";
 export const SETTINGS_STORAGE_SCHEMA_VERSION = 1;
 export const MAX_SETTINGS_JSON_BYTES = 32_768;
 export const MAX_EXPORT_TEMPLATE_LENGTH = 4_000;
@@ -92,7 +92,7 @@ const ALLOWED_DOCUMENT_KEYS = new Set<string>([
 
 const FORBIDDEN_KEYS = new Set<string>(["__proto__", "constructor", "prototype"]);
 const DISALLOWED_TEMPLATE_CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g;
-const SETTINGS_KEY_PREFIX = "pageprobe.settings.v1.";
+const SETTINGS_KEY_PREFIX = "annotect.settings.v1.";
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value) && Object.getPrototypeOf(value) === Object.prototype;
@@ -381,7 +381,7 @@ export function importSettingsJson(rawJson: string): SettingsImportResult {
   }
   const trimmed = rawJson.trim();
   if (!trimmed) {
-    return { ok: false, error: "Paste or select a Visor settings JSON file." };
+    return { ok: false, error: "Paste or select a Annotect settings JSON file." };
   }
   if (trimmed.length > MAX_SETTINGS_JSON_BYTES) {
     return { ok: false, error: `Settings JSON exceeds the ${MAX_SETTINGS_JSON_BYTES} byte limit.` };

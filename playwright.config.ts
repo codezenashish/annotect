@@ -1,11 +1,7 @@
 import fs from "node:fs";
-import path from "node:path";
 import { defineConfig } from "@playwright/test";
 
-const demoManifest = path.join(__dirname, "examples", "react-vite", "package.json");
-if (!fs.existsSync(demoManifest)) {
-  throw new Error("Browser tests require the local Visor demo at examples/react-vite. See docs/TESTING.md.");
-}
+import { marketingTestOrigin } from "./apps/web/test/fixtures/integration";
 
 const SYSTEM_CHROME_PATH = "/usr/bin/google-chrome-stable";
 const configuredExecutable = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?.trim();
@@ -16,7 +12,7 @@ const executablePath = configuredExecutable
     : undefined;
 
 export default defineConfig({
-  testDir: "./e2e",
+  testDir: "./apps/web/test",
   fullyParallel: false,
   workers: 1,
   retries: 0,
@@ -26,7 +22,7 @@ export default defineConfig({
   },
   reporter: [["list"]],
   use: {
-    baseURL: "http://127.0.0.1:5173",
+    baseURL: marketingTestOrigin,
     trace: "retain-on-failure",
   },
   projects: [
@@ -42,8 +38,8 @@ export default defineConfig({
     { name: "webkit", use: { browserName: "webkit", viewport: { width: 1280, height: 800 } } },
   ],
   webServer: {
-    command: "pnpm --filter @visor/example-react-vite exec vite --host 127.0.0.1 --port 5173 --strictPort",
-    url: "http://127.0.0.1:5173",
+    command: "pnpm --filter @annotect/web start --hostname 127.0.0.1 --port 4298",
+    url: marketingTestOrigin,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },

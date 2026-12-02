@@ -37,7 +37,7 @@ export function readAreaSelection(area: DOMRectReadOnly) {
 
   while (candidates.length) {
     const { element, fallback } = candidates.pop()!;
-    if (element.matches("[data-pageprobe-ui], script, style, template, noscript")) continue;
+    if (element.matches("[data-annotect-ui], script, style, template, noscript")) continue;
     const isLeafTextContent = element.matches(partialTextSelector) || element.childElementCount === 0;
     const allowPartial = element.matches(groupableSelector) || isLeafTextContent;
     const { visibility, position, opacity, display, contentVisibility } = getComputedStyle(element);

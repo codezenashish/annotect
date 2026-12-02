@@ -5,8 +5,8 @@ export interface ToolbarPosition {
 
 export type ToolbarCornerPreset = "bottom-right" | "bottom-left" | "top-right" | "top-left";
 
-const baseStorageKey = "pageprobe.toolbar.position";
-const baseCornerStorageKey = "pageprobe.toolbar.corner";
+const baseStorageKey = "annotect.toolbar.position";
+const baseCornerStorageKey = "annotect.toolbar.corner";
 const viewportGutter = 8;
 const defaultBottomGutter = 16;
 

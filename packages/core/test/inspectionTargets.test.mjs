@@ -10,7 +10,7 @@ class TestElement {
 
   getRootNode() { return this.root ?? this.parentElement?.getRootNode() ?? document; }
   getBoundingClientRect() { return { width: this.visible ? 100 : 0, height: this.visible ? 25 : 0 }; }
-  hasAttribute(attribute) { return this.overlay && attribute === "data-pageprobe-ui"; }
+  hasAttribute(attribute) { return this.overlay && attribute === "data-annotect-ui"; }
 }
 
 class TestShadowRoot {
@@ -55,7 +55,7 @@ test("hit testing descends open roots and falls back to the composed event path"
   assert.equal(inspectionTargetFromEvent({ composedPath: () => [icon, button, innerHost, outerHost] }), null);
 });
 
-test("keyboard navigation crosses open roots and skips hidden siblings and Visor controls", (context) => {
+test("keyboard navigation crosses open roots and skips hidden siblings and Annotect controls", (context) => {
   const first = new TestElement("button");
   const hidden = new TestElement("span", { visible: false });
   const next = new TestElement("button");

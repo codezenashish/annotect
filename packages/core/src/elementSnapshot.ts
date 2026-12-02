@@ -1,8 +1,8 @@
-import { MAX_SNAPSHOT_TEXT_LENGTH, type ElementSnapshot } from "@visor/protocol";
-import type { PageProbeBridge } from "./bridge.js";
+import { MAX_SNAPSHOT_TEXT_LENGTH, type ElementSnapshot } from "@annotect/protocol";
+import type { AnnotectBridge } from "./bridge.js";
 import { inspectionParent } from "./inspectionGeometry.js";
 
-const privateSelector = "input, textarea, select, [contenteditable], [data-pageprobe-private]";
+const privateSelector = "input, textarea, select, [contenteditable], [data-annotect-private]";
 const excludedTextSelector = `${privateSelector}, script, style, template, [hidden]`;
 
 export function isPrivateElement(element: Element): boolean {
@@ -85,11 +85,11 @@ export function createElementSnapshot(element: Element): ElementSnapshot {
   };
 }
 
-export async function sendElementSnapshot(snapshot: ElementSnapshot, bridge: PageProbeBridge): Promise<void> {
+export async function sendElementSnapshot(snapshot: ElementSnapshot, bridge: AnnotectBridge): Promise<void> {
   await bridge.sendSnapshot(snapshot);
 }
 
-export async function inspectAndSendElement(element: Element, bridge: PageProbeBridge): Promise<ElementSnapshot> {
+export async function inspectAndSendElement(element: Element, bridge: AnnotectBridge): Promise<ElementSnapshot> {
   const snapshot = createElementSnapshot(element);
   await sendElementSnapshot(snapshot, bridge);
   return snapshot;

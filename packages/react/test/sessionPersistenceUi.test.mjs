@@ -6,11 +6,11 @@ import {
   createAnnotationSessionPersistence,
   createAnnotationStore,
   resolveAnnotationTargetState,
-} from "@visor/core";
+} from "@annotect/core";
 import { AnnotationPopover } from "../dist/AnnotationPopover.js";
 import { ClearDialog } from "../dist/ClearDialog.js";
 import { InspectToolbar } from "../dist/InspectToolbar.js";
-import { PageProbe } from "../dist/PageProbe.js";
+import { AnnotectInspector } from "../dist/AnnotectInspector.js";
 import { SettingsPanel } from "../dist/SettingsPanel.js";
 
 function createMemoryStorage({ failSet = false } = {}) {
@@ -49,9 +49,9 @@ const basePreferences = {
   pauseVideos: true,
 };
 
-test("PageProbe emits no inspector markup in SSR while session persistence restores saved annotations cleanly", () => {
+test("AnnotectInspector emits no inspector markup in SSR while session persistence restores saved annotations cleanly", () => {
   const ssrMarkup = renderToStaticMarkup(
-    createElement(PageProbe, { enabled: true }, createElement("main", null, "Host app")),
+    createElement(AnnotectInspector, { enabled: true }, createElement("main", null, "Host app")),
   );
   assert.equal(ssrMarkup, "<main>Host app</main>");
 
@@ -107,7 +107,7 @@ test("PageProbe emits no inspector markup in SSR while session persistence resto
   assert.equal(reloaded.annotations.length, 2);
 
   const remountSsrMarkup = renderToStaticMarkup(
-    createElement(PageProbe, {
+    createElement(AnnotectInspector, {
       enabled: true,
       persistence: { projectId: "demo-app", storage: localStorage, sessionStorage },
     }),
@@ -281,7 +281,7 @@ test("InspectToolbar and SettingsPanel display session status, unresolved recove
   assert.match(toolbarMarkup, /Browser storage quota exceeded; annotations remain active in memory\./);
 });
 
-test("PageProbe does not crash host in SSR when persisted storage payload is corrupt or incompatible", () => {
+test("AnnotectInspector does not crash host in SSR when persisted storage payload is corrupt or incompatible", () => {
   const localStorage = createMemoryStorage();
   const sessionStorage = createMemoryStorage();
   const persistence = createAnnotationSessionPersistence({
@@ -296,7 +296,7 @@ test("PageProbe does not crash host in SSR when persisted storage payload is cor
 
   const markup = renderToStaticMarkup(
     createElement(
-      PageProbe,
+      AnnotectInspector,
       {
         enabled: true,
         persistence: {
@@ -312,7 +312,7 @@ test("PageProbe does not crash host in SSR when persisted storage payload is cor
   assert.equal(markup, "<div>Host survives</div>");
 });
 
-test("Session persistence isolates projects cleanly and PageProbe SSR stays empty per project", () => {
+test("Session persistence isolates projects cleanly and AnnotectInspector SSR stays empty per project", () => {
   const localStorage = createMemoryStorage();
   const sessionStorage = createMemoryStorage();
 
@@ -351,7 +351,7 @@ test("Session persistence isolates projects cleanly and PageProbe SSR stays empt
   assert.equal(betaPersistence.load().status, "empty");
 
   const alphaMarkup = renderToStaticMarkup(
-    createElement(PageProbe, {
+    createElement(AnnotectInspector, {
       enabled: true,
       projectKey: "alpha-app",
       persistence: { sessionId: "shared-tab", storage: localStorage, sessionStorage },
@@ -360,7 +360,7 @@ test("Session persistence isolates projects cleanly and PageProbe SSR stays empt
   assert.equal(alphaMarkup, "");
 
   const betaMarkup = renderToStaticMarkup(
-    createElement(PageProbe, {
+    createElement(AnnotectInspector, {
       enabled: true,
       projectKey: "beta-app",
       persistence: { sessionId: "shared-tab", storage: localStorage, sessionStorage },
@@ -369,7 +369,7 @@ test("Session persistence isolates projects cleanly and PageProbe SSR stays empt
   assert.equal(betaMarkup, "");
 
   const disabledPersistenceMarkup = renderToStaticMarkup(
-    createElement(PageProbe, {
+    createElement(AnnotectInspector, {
       enabled: true,
       projectKey: "alpha-app",
       persistence: false,

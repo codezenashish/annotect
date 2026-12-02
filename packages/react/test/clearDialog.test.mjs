@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createAnnotationStore } from "@visor/core";
+import { createAnnotationStore } from "@annotect/core";
 import { placeMarkers } from "../dist/AnnotationLayer.js";
 import { ClearDialog, resolveClearActionLabel } from "../dist/ClearDialog.js";
 import { InspectToolbar } from "../dist/InspectToolbar.js";

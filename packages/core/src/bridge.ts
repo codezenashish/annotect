@@ -4,9 +4,9 @@ import {
   type DiagnosticLog,
   type ElementSnapshot,
   type NetworkFailure,
-} from "@visor/protocol";
+} from "@annotect/protocol";
 
-export interface PageProbeBridge {
+export interface AnnotectBridge {
   sendSnapshot(snapshot: ElementSnapshot): Promise<void>;
   sendDiagnostic(diagnostic: DiagnosticLog | NetworkFailure): Promise<void>;
   clearSnapshots?(): Promise<void>;
@@ -26,14 +26,14 @@ interface BridgeSession {
 const bridgeRequests = new WeakSet<Request>();
 const requestTimeoutMs = 5000;
 
-export function isPageProbeBridgeRequest(input: RequestInfo | URL) {
+export function isAnnotectBridgeRequest(input: RequestInfo | URL) {
   return typeof Request === "function" && input instanceof Request && bridgeRequests.has(input);
 }
 
 class RejectedBridgeCredentials extends Error {}
 
 function resolveBridgeEndpoint(endpoint: string) {
-  const endpointError = "Visor requires a loopback HTTP endpoint without credentials, a path, query, or fragment.";
+  const endpointError = "Annotect requires a loopback HTTP endpoint without credentials, a path, query, or fragment.";
   try {
     const url = new URL(endpoint);
     if (url.protocol === "http:" && (url.hostname === "localhost" || url.hostname === BRIDGE_HOST) &&
@@ -46,16 +46,16 @@ function resolveBridgeEndpoint(endpoint: string) {
   throw new Error(endpointError);
 }
 
-export function createPageProbeBridge({
+export function createAnnotectBridge({
   pairingToken,
   port = DEFAULT_SERVER_PORT,
   endpoint,
-}: BridgeOptions): PageProbeBridge & { connect(): Promise<void> } {
+}: BridgeOptions): AnnotectBridge & { connect(): Promise<void> } {
   if (!/^[A-Za-z0-9_-]{32,128}$/.test(pairingToken)) {
-    throw new Error("Enter a valid Visor pairing token.");
+    throw new Error("Enter a valid Annotect pairing token.");
   }
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error("Visor bridge port must be between 1 and 65535.");
+    throw new Error("Annotect bridge port must be between 1 and 65535.");
   }
 
   const baseUrl = endpoint === undefined ? `http://${BRIDGE_HOST}:${port}` : resolveBridgeEndpoint(endpoint);
@@ -72,7 +72,7 @@ export function createPageProbeBridge({
   ): Promise<T> {
     if (typeof window === "undefined" || typeof window.fetch !== "function" ||
         typeof Request !== "function" || typeof AbortController !== "function") {
-      throw new Error("This browser cannot connect to the Visor loopback bridge.");
+      throw new Error("This browser cannot connect to the Annotect loopback bridge.");
     }
     const controller = new AbortController();
     const requestInit = new Request(baseUrl + path, {
@@ -95,13 +95,13 @@ export function createPageProbeBridge({
       try {
         response = await window.fetch(requestInit);
       } catch {
-        throw new Error("Could not reach the Visor loopback bridge.");
+        throw new Error("Could not reach the Annotect loopback bridge.");
       }
       if (!response.ok) {
         if (response.status === 401) {
-          throw new RejectedBridgeCredentials("Visor pairing token or session was rejected. Pair again with a valid token.");
+          throw new RejectedBridgeCredentials("Annotect pairing token or session was rejected. Pair again with a valid token.");
         }
-        throw new Error(`Visor bridge rejected the request (HTTP ${response.status}).`);
+        throw new Error(`Annotect bridge rejected the request (HTTP ${response.status}).`);
       }
       return await readResponse(response);
     } finally {
@@ -112,14 +112,14 @@ export function createPageProbeBridge({
   function pair() {
     if (session) return session;
     if (Date.now() < nextPairAttemptAt) {
-      return Promise.reject(new Error("Wait briefly before retrying Visor pairing."));
+      return Promise.reject(new Error("Wait briefly before retrying Annotect pairing."));
     }
     session = request("POST", "/api/pair", pairingToken, async (response) => {
       const result: Partial<BridgeSession> = await response.json();
       if (!result || typeof result.sessionToken !== "string" ||
           !/^[A-Za-z0-9_-]{43}$/.test(result.sessionToken) ||
           typeof result.expiresAt !== "number" || !Number.isFinite(result.expiresAt)) {
-        throw new Error("Invalid Visor pairing response.");
+        throw new Error("Invalid Annotect pairing response.");
       }
       return { sessionToken: result.sessionToken, expiresAt: result.expiresAt };
     }).catch((error: unknown) => {
@@ -135,7 +135,7 @@ export function createPageProbeBridge({
     const { sessionToken, expiresAt } = await currentSession;
     if (Date.now() >= expiresAt) {
       if (session === currentSession) session = undefined;
-      throw new Error("Visor session expired. Pair again with a valid token.");
+      throw new Error("Annotect session expired. Pair again with a valid token.");
     }
     try {
       await request(method, path, sessionToken, () => undefined, payload);
@@ -182,7 +182,7 @@ export interface BridgeSnapshotSynchronizer {
  * completions never overwrite newer annotation state and error recovery stays clean.
  */
 export function createBridgeSnapshotSynchronizer(
-  bridge: PageProbeBridge,
+  bridge: AnnotectBridge,
   onError?: (error: unknown) => void,
 ): BridgeSnapshotSynchronizer {
   let disposed = false;

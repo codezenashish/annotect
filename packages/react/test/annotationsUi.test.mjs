@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createAnnotationStore } from "@visor/core";
+import { createAnnotationStore } from "@annotect/core";
 import { placeMarkers } from "../dist/AnnotationLayer.js";
 import { InspectToolbar } from "../dist/InspectToolbar.js";
-import { PageProbe } from "../dist/PageProbe.js";
+import { AnnotectInspector } from "../dist/AnnotectInspector.js";
 
 class Rectangle {
   constructor(x, y, width, height) {
@@ -117,17 +117,17 @@ test("markers and store counts stay synchronized across add, edit, delete, undo,
   assert.deepEqual([...markers.keys()], [first.id, group.id]);
 });
 
-test("PageProbe emits no inspector markup in SSR while preserving host children", () => {
+test("AnnotectInspector emits no inspector markup in SSR while preserving host children", () => {
   const enabledWithChildren = renderToStaticMarkup(
-    createElement(PageProbe, { enabled: true }, createElement("main", null, "Host app")),
+    createElement(AnnotectInspector, { enabled: true }, createElement("main", null, "Host app")),
   );
   assert.equal(enabledWithChildren, "<main>Host app</main>");
 
-  const enabledBare = renderToStaticMarkup(createElement(PageProbe, { enabled: true }));
+  const enabledBare = renderToStaticMarkup(createElement(AnnotectInspector, { enabled: true }));
   assert.equal(enabledBare, "");
 
   const disabledWithChildren = renderToStaticMarkup(
-    createElement(PageProbe, { enabled: false }, createElement("main", null, "Disabled host")),
+    createElement(AnnotectInspector, { enabled: false }, createElement("main", null, "Disabled host")),
   );
   assert.equal(disabledWithChildren, "<main>Disabled host</main>");
 });

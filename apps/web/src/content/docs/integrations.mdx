@@ -18,10 +18,10 @@ A local stdio MCP server can read the latest redacted element snapshot after you
 
 ### Local bridge
 
-Start the optional bridge from the built workspace. It listens on loopback at `127.0.0.1:4141` by default. Pair from a trusted local development origin, then provide the paired bridge to your React inspector.
+Start the optional bridge from your app after installing Annotect. It listens on loopback at `127.0.0.1:4141` by default. Pair from a trusted local development origin, then provide the paired bridge to your React inspector.
 
 ```bash title="Start the local bridge"
-pnpm --filter @visor/cli start
+npx annotect bridge
 ```
 
 <SmallText>

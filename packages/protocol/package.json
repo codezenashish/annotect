@@ -1,7 +1,6 @@
 {
-  "name": "@visor/protocol",
+  "name": "@annotect/protocol",
   "version": "0.1.0",
-  "private": true,
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -22,5 +21,12 @@
     "build": "node -e \"import('node:fs').then((fs)=>fs.rmSync('dist',{recursive:true,force:true}))\" && tsc -p tsconfig.json",
     "lint": "eslint -c ../../eslint.config.mjs .",
     "typecheck": "tsc -p tsconfig.json --noEmit"
-  }
+  },
+  "description": "Shared wire types and constants for Annotect.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codezenashish/visor.git",
+    "directory": "packages/protocol"
+  },
+  "private": true
 }

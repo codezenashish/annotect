@@ -1,4 +1,4 @@
-import type { ElementSnapshot } from "@visor/protocol";
+import type { ElementSnapshot } from "@annotect/protocol";
 import { isPrivateElement } from "./elementSnapshot.js";
 import { describeElement } from "./inspectionGeometry.js";
 import type { ComponentSourceMetadata } from "./hierarchy.js";

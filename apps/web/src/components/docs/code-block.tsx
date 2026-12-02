@@ -36,8 +36,8 @@ export function CodeBlock({ label, children }: { label: string; children: ReactN
   }
 
   return (
-    <figure className="min-w-0 rounded-lg border border-border bg-card text-card-foreground">
-      <div className="flex items-center justify-between gap-2 border-b border-border px-3">
+    <figure className="min-w-0 rounded-lg border border-code-border bg-code-background text-code-foreground">
+      <div className="flex items-center justify-between gap-2 rounded-t-[calc(var(--radius)-1px)] border-b border-code-border bg-code-header px-3">
         <figcaption className="text-xs font-semibold text-muted-foreground">{label}</figcaption>
         <Button type="button" variant="ghost" size="sm" className="min-h-11" aria-label={`Copy ${label}`} onClick={copyCode}>
           <HugeiconsIcon icon={Copy01Icon} size={16} aria-hidden="true" /> Copy

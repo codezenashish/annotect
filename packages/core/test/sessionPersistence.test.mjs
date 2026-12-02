@@ -413,7 +413,7 @@ test("bounds storage, protects host keys, and handles quota or access errors wit
   const boundedStorage = createMemoryStorage();
   const sessionStorage = createMemoryStorage();
 
-  // Host application data must never be deleted by Visor session pruning.
+  // Host application data must never be deleted by Annotect session pruning.
   boundedStorage.setItem("host-app-state", JSON.stringify({ theme: "custom" }));
 
   // Create old sessions exceeding maxSessions=2 so oldest gets evicted.
@@ -429,12 +429,12 @@ test("bounds storage, protects host keys, and handles quota or access errors wit
     oldSession.save([makeAnnotation({ id: `old-ann-${idx}`, number: idx })]);
   }
   assert.ok(boundedStorage.getItem("host-app-state"));
-  const visorKeysAfterEviction = [...boundedStorage.rawEntries().keys()].filter((k) =>
+  const annotectKeysAfterEviction = [...boundedStorage.rawEntries().keys()].filter((k) =>
     k.startsWith(PERSISTED_ANNOTATION_KEY_PREFIX),
   );
-  assert.equal(visorKeysAfterEviction.length, 2);
+  assert.equal(annotectKeysAfterEviction.length, 2);
 
-  // Quota error recovery evicts other Visor sessions cleanly and retries; permanent quota failure never throws.
+  // Quota error recovery evicts other Annotect sessions cleanly and retries; permanent quota failure never throws.
   const quotaStorage = createMemoryStorage({ quotaLimitKeys: 1 });
   quotaStorage.setItem(`${PERSISTED_ANNOTATION_KEY_PREFIX}:proj-q:old`, JSON.stringify({
     schemaVersion: 1,

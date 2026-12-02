@@ -1,8 +1,8 @@
 # Web
 
-Next.js App Router workspace for the Visor marketing site. The homepage lives in `src/app/page.tsx`.
+Next.js App Router workspace for the Annotect marketing site. The homepage lives in `src/app/page.tsx`.
 
-From the repository root, run `pnpm --filter @visor/web dev` and open http://localhost:3000.
+From the repository root, run `pnpm --filter @annotect/web dev` and open http://localhost:3000.
 
 The current technical guides live in [docs](../../docs/ARCHITECTURE.md).
 

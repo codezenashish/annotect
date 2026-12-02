@@ -1,7 +1,5 @@
-import path from "node:path";
-import { expect, test, type Locator, type Page } from "@playwright/test";
-
-const REACT_ENTRY_FS_URL = `/@fs/${path.resolve(process.cwd(), "packages/react/dist/index.js")}`;
+import { integrationPath, test, integrationModulePath } from "./fixtures/integration";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 async function ensureInspectOn(scope: Page | Locator) {
   const inspectBtn = scope.getByRole("button", { name: "Inspect", exact: true });
@@ -13,7 +11,7 @@ async function ensureInspectOn(scope: Page | Locator) {
 }
 
 async function openToolbarAndEnsureInspect(scope: Page | Locator) {
-  await scope.getByRole("button", { name: "Open Visor toolbar" }).click();
+  await scope.getByRole("button", { name: "Open Annotect toolbar" }).click();
   await ensureInspectOn(scope);
 }
 
@@ -46,7 +44,7 @@ test.describe("Phase 04 — Annotation state, BUG-05 refKey collisions, and sess
       });
     });
 
-    await page.goto("/");
+    await page.goto(integrationPath);
     await openToolbarAndEnsureInspect(page);
 
     // Seed a restored persisted session whose #1 references the "before" element with legacy key "el-1".
@@ -58,8 +56,8 @@ test.describe("Phase 04 — Annotation state, BUG-05 refKey collisions, and sess
     // Force its persisted refKey to legacy "el-1" to simulate sessions from older builds or another instance,
     // and switch DOM phase so reload renders a brand new <button> at the exact same #bug05-host slot.
     await page.evaluate(() => {
-      const storageKey = Object.keys(window.localStorage).find((k) => k.startsWith("pageprobe.annotations.v1:"));
-      if (!storageKey) throw new Error(`Missing pageprobe.annotations.v1 key. Keys: ${Object.keys(window.localStorage).join(", ")}`);
+      const storageKey = Object.keys(window.localStorage).find((k) => k.startsWith("annotect.annotations.v1:"));
+      if (!storageKey) throw new Error(`Missing annotect.annotations.v1 key. Keys: ${Object.keys(window.localStorage).join(", ")}`);
       const envelope = JSON.parse(window.localStorage.getItem(storageKey)!);
       envelope.store.annotations[0].elements[0].refKey = "el-1";
       window.localStorage.setItem(storageKey, JSON.stringify(envelope));
@@ -81,7 +79,7 @@ test.describe("Phase 04 — Annotation state, BUG-05 refKey collisions, and sess
 
     // Verify stored annotation #2 received a non-colliding refKey and #1 remained distinct and unresolved.
     const storedAnnotations = await page.evaluate(() => {
-      const storageKey = Object.keys(window.localStorage).find((k) => k.startsWith("pageprobe.annotations.v1:"))!;
+      const storageKey = Object.keys(window.localStorage).find((k) => k.startsWith("annotect.annotations.v1:"))!;
       const envelope = JSON.parse(window.localStorage.getItem(storageKey)!);
       return envelope.store.annotations;
     });
@@ -126,14 +124,14 @@ test.describe("Phase 04 — Annotation state, BUG-05 refKey collisions, and sess
     await expect(page.locator(".pp-annotation-count")).toContainText("1");
 
     await page.reload();
-    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+    await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
     await expect(page.locator(".pp-annotation-count")).toContainText("1");
     await page.getByRole("button", { name: "Panel" }).click();
     await expect(page.getByRole("list", { name: "Saved annotations" }).locator(".pp-panel-item-comment", { hasText: "Updated replacement note" })).toBeVisible();
   });
 
   test("marquee group annotation preserves groupName across reload", async ({ page }) => {
-    await page.goto("/");
+    await page.goto(integrationPath);
     await page.evaluate(() => {
       window.localStorage.clear();
       window.sessionStorage.clear();
@@ -159,7 +157,7 @@ test.describe("Phase 04 — Annotation state, BUG-05 refKey collisions, and sess
     await expect(page.locator(".pp-annotation-count")).toContainText("1");
 
     await page.reload();
-    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+    await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
     await expect(page.locator(".pp-annotation-count")).toContainText("1");
     await page.getByRole("button", { name: "Panel" }).click();
     await expect(page.getByText("Hero Actions Group")).toBeVisible();
@@ -169,23 +167,23 @@ test.describe("Phase 04 — Annotation state, BUG-05 refKey collisions, and sess
   test("corrupt payload, TTL expiry, and QuotaExceededError degrade gracefully in real Chromium", async ({ page }) => {
     // 1. Corrupt localStorage entry recovers cleanly without crash.
     await page.addInitScript(() => {
-      const storageKey = "pageprobe.annotations.v1:default:corrupt-e2e-session";
-      window.sessionStorage.setItem("pageprobe.session.v1:default", "corrupt-e2e-session");
+      const storageKey = "annotect.annotations.v1:default:corrupt-e2e-session";
+      window.sessionStorage.setItem("annotect.session.v1:default", "corrupt-e2e-session");
       window.localStorage.setItem(storageKey, "{corrupt-json-payload");
     });
 
     const pageErrors: string[] = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
 
-    await page.goto("/");
+    await page.goto(integrationPath);
     await expect(page.locator(".pp-annotation-count")).toContainText("0");
 
     // 2. Expired TTL payload is cleared cleanly on load.
     await page.evaluate(() => {
-      const sessionKey = Object.keys(window.sessionStorage).find((k) => k.startsWith("pageprobe.session.v1:"))!;
+      const sessionKey = Object.keys(window.sessionStorage).find((k) => k.startsWith("annotect.session.v1:"))!;
       const sessionId = window.sessionStorage.getItem(sessionKey)!;
-      const projectSegment = sessionKey.slice("pageprobe.session.v1:".length);
-      const key = `pageprobe.annotations.v1:${projectSegment}:${sessionId}`;
+      const projectSegment = sessionKey.slice("annotect.session.v1:".length);
+      const key = `annotect.annotations.v1:${projectSegment}:${sessionId}`;
       window.localStorage.setItem(
         key,
         JSON.stringify({
@@ -218,7 +216,7 @@ test.describe("Phase 04 — Annotation state, BUG-05 refKey collisions, and sess
     await page.evaluate(() => {
       const origSetItem = Storage.prototype.setItem;
       Storage.prototype.setItem = function (key: string, value: string) {
-        if (String(key).startsWith("pageprobe.annotations.v1:")) {
+        if (String(key).startsWith("annotect.annotations.v1:")) {
           const err = new Error("QuotaExceededError");
           err.name = "QuotaExceededError";
           throw err;
@@ -243,23 +241,16 @@ test.describe("Phase 04 — Annotation state, BUG-05 refKey collisions, and sess
     const pageErrors: string[] = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
 
-    await page.goto("/");
-    await expect(page.locator('[role="group"][aria-label="Visor"]')).toHaveCount(1);
+    await page.goto(integrationPath);
+    await expect(page.locator('[role="group"][aria-label="Annotect"]')).toHaveCount(1);
     await page.evaluate(() => {
       window.localStorage.clear();
       window.sessionStorage.clear();
     });
 
     const mounted = await page.evaluate(async (reactEntryUrl: string) => {
-      const [ReactMod, ReactDomClient, VisorMod] = await Promise.all([
-        import("/node_modules/.vite/deps/react.js"),
-        import("/node_modules/.vite/deps/react-dom_client.js"),
-        import(reactEntryUrl),
-      ]);
-      const React = ReactMod.default ?? ReactMod;
-      const createRoot = ReactDomClient.createRoot ?? ReactDomClient.default?.createRoot;
-      const PageProbe = VisorMod.PageProbe;
-      if (typeof PageProbe !== "function") return false;
+      const { React, createRoot, AnnotectInspector } = await import(reactEntryUrl);
+      if (typeof AnnotectInspector !== "function") return false;
 
       const host = document.createElement("div");
       host.id = "pp-project-switch-host";
@@ -283,7 +274,7 @@ test.describe("Phase 04 — Annotation state, BUG-05 refKey collisions, and sess
           React.createElement(
             React.StrictMode,
             null,
-            React.createElement(PageProbe, {
+            React.createElement(AnnotectInspector, {
               enabled: true,
               projectKey: currentProps.projectKey,
               persistence: currentProps.persistence,
@@ -302,10 +293,10 @@ test.describe("Phase 04 — Annotation state, BUG-05 refKey collisions, and sess
 
       renderCurrent();
       return true;
-    }, REACT_ENTRY_FS_URL);
+    }, integrationModulePath);
     expect(mounted).toBe(true);
 
-    const scopedHost = page.locator('[role="group"][aria-label="Visor"]').nth(1);
+    const scopedHost = page.locator('[role="group"][aria-label="Annotect"]').nth(1);
     await expect(scopedHost).toBeVisible();
     await openToolbarAndEnsureInspect(scopedHost);
     await page.locator("#project-switch-target").click();

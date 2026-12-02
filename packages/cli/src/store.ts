@@ -4,7 +4,7 @@ import {
   type DiagnosticLog,
   type ElementSnapshot,
   type NetworkFailure,
-} from "@visor/protocol";
+} from "@annotect/protocol";
 
 const MAX_SESSION_PAYLOAD_BYTES = 64 * 1024;
 

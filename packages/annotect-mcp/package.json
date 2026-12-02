@@ -1,0 +1,44 @@
+{
+  "name": "annotect-mcp",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "annotect-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist/index.js",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json && node -e \"require('node:fs').chmodSync('dist/index.js', 0o755)\"",
+    "lint": "eslint -c ../../eslint.config.mjs src",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1",
+    "@annotect/cli": "workspace:*",
+    "@annotect/protocol": "workspace:*",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5"
+  },
+  "description": "Local stdio MCP server for reading paired Annotect snapshots.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codezenashish/visor.git",
+    "directory": "packages/annotect-mcp"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "private": true
+}

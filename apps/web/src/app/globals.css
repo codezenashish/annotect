@@ -2,8 +2,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
-
 @layer components {
   .heading {
     @apply text-2xl md:text-3xl lg:text-4xl font-bold text-foreground;
@@ -20,23 +18,28 @@
 }
 
 :root {
-  color-scheme: only light;
-  --background: #faf8f2;
-  --foreground: #211c16;
-  --primary: #594427;
-  --primary-foreground: var(--background);
-  --secondary: #efefe6;
-  --secondary-foreground: #695940;
-  --secondary-hover: color-mix(in oklch, var(--secondary), var(--foreground) 5%);
-  --muted: #f4e5cd;
-  --muted-foreground: #5d5042;
-  --page-wash:
-    radial-gradient(ellipse at 15% 65%, var(--muted), transparent 54%),
-    radial-gradient(ellipse at 88% 10%, var(--secondary), transparent 55%);
-  --border: #e5d9c7;
+  color-scheme: dark;
+  --background: #0c0c0c;
+  --foreground: #ededed;
+  --primary: #ededed;
+  --primary-foreground: #111111;
+  --secondary: #1c1c1c;
+  --secondary-foreground: #dedede;
+  --secondary-hover: color-mix(in oklch, var(--secondary), var(--foreground) 8%);
+  --muted: #1c1c1c;
+  --muted-foreground: #a3a3a3;
+  --card: #111111;
+  --card-foreground: var(--foreground);
+  --accent: #242424;
+  --accent-foreground: var(--foreground);
+  --code-background: #111111;
+  --code-header: #111111;
+  --code-border: #292929;
+  --code-foreground: #e6e6e6;
+  --border: #292929;
   --input: var(--border);
   --ring: var(--primary);
-  --destructive: #a5362b;
+  --destructive: #ff9b9f;
   --font-serif: Georgia, serif;
   --font-mono: var(--font-geist-mono), monospace;
   --radius: 0.625rem;
@@ -50,6 +53,14 @@
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary-hover: var(--secondary-hover);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-code-background: var(--code-background);
+  --color-code-header: var(--code-header);
+  --color-code-border: var(--code-border);
+  --color-code-foreground: var(--code-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-destructive: var(--destructive);
@@ -78,15 +89,6 @@
   }
   body {
     @apply bg-background text-foreground;
-    isolation: isolate;
-  }
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image: var(--page-wash);
   }
   html {
     @apply font-sans;
@@ -150,9 +152,66 @@ html::-webkit-scrollbar {
 }
 
 pre[data-theme] [data-line] span[style] {
-  color: var(--shiki-light, inherit);
+  color: var(--shiki-dark, inherit);
 }
 
-.dark pre[data-theme] [data-line] span[style] {
-  color: var(--shiki-dark, inherit);
+.changelog {
+  overflow-wrap: anywhere;
+}
+
+.changelog > h1 {
+  @apply text-3xl font-bold tracking-tight sm:text-4xl;
+}
+
+.changelog-release {
+  @apply mt-8 grid min-w-0 gap-4 border-t border-border pt-6 sm:mt-10 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-8 sm:pt-8;
+}
+
+.changelog-release-heading h2 {
+  @apply scroll-mt-6 text-xl font-semibold tracking-tight;
+}
+
+.changelog-release-heading a {
+  @apply underline-offset-4 hover:underline focus-visible:underline;
+}
+
+.changelog-release-heading time {
+  @apply mt-1 block text-sm tabular-nums text-muted-foreground;
+}
+
+.changelog-release-content {
+  @apply min-w-0 space-y-4;
+}
+
+.changelog-release-content h3:not(:first-child) {
+  @apply mt-6;
+}
+
+.changelog :not(pre) > code:not([data-theme]) {
+  @apply rounded bg-muted px-1 py-0.5 text-sm text-foreground;
+}
+
+@media (prefers-color-scheme: light) {
+  .changelog-page {
+    color-scheme: light;
+    --background: #fafafa;
+    --foreground: #181818;
+    --primary: #242424;
+    --primary-foreground: #fafafa;
+    --secondary: #eeeeee;
+    --secondary-foreground: #242424;
+    --muted: #eeeeee;
+    --muted-foreground: #555555;
+    --card: #ffffff;
+    --accent: #e8e8e8;
+    --code-background: #ffffff;
+    --code-header: #f4f4f4;
+    --code-border: #d7d7d7;
+    --code-foreground: #242424;
+    --border: #d7d7d7;
+  }
+
+  .changelog-page pre[data-theme] [data-line] span[style] {
+    color: var(--shiki-light, inherit);
+  }
 }

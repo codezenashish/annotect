@@ -1,20 +1,19 @@
-import { ThemeProvider } from "next-themes";
+import { Annotect } from "@annotect/react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Visor | UI feedback for React",
-  description: "Inspect, annotate, and share UI feedback from your React development workspace. Try the live Visor demo and read the setup and API guides.",
+  title: "Annotect | UI feedback for React",
+  description: "Inspect, annotate, and share UI feedback from your React development workspace. Try the live Annotect demo and read the setup and API guides.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <body>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem enableColorScheme disableTransitionOnChange>
-          {children}
-        </ThemeProvider>
+        {children}
+        <Annotect demo persistence={false} projectKey="annotect-marketing" />
       </body>
     </html>
   );

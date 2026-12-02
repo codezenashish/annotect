@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createAnnotationStore, exportFeedback } from "@visor/core";
+import { createAnnotationStore, exportFeedback } from "@annotect/core";
 import { placeMarkers, selectVisibleAnnotations } from "../dist/AnnotationLayer.js";
 import { AnnotationPopover } from "../dist/AnnotationPopover.js";
 import { annotationStyles } from "../dist/annotationStyles.js";

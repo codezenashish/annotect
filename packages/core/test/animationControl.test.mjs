@@ -136,12 +136,12 @@ function installEnvironment(context, { rootChildren = [], animations = [] } = {}
   };
 }
 
-test("pauses running animations and playing videos while keeping Visor UI and previously paused media untouched", (context) => {
+test("pauses running animations and playing videos while keeping Annotect UI and previously paused media untouched", (context) => {
   const card = createElement("div");
-  const visorButton = createElement("button", { attributes: { "data-pageprobe-ui": "" } });
-  const visorContainer = createElement("div", {
-    attributes: { "data-pageprobe-ui": "" },
-    children: [visorButton],
+  const annotectButton = createElement("button", { attributes: { "data-annotect-ui": "" } });
+  const annotectContainer = createElement("div", {
+    attributes: { "data-annotect-ui": "" },
+    children: [annotectButton],
   });
   const playingVideo = createVideo({ paused: false });
   const alreadyPausedVideo = createVideo({ paused: true });
@@ -149,11 +149,11 @@ test("pauses running animations and playing videos while keeping Visor UI and pr
 
   const runningAnim = createAnimation(card, "running");
   const prePausedAnim = createAnimation(card, "paused");
-  const visorAnim = createAnimation(visorButton, "running");
+  const annotectAnim = createAnimation(annotectButton, "running");
 
   const env = installEnvironment(context, {
-    rootChildren: [card, visorContainer, playingVideo, alreadyPausedVideo, endedVideo],
-    animations: [runningAnim, prePausedAnim, visorAnim],
+    rootChildren: [card, annotectContainer, playingVideo, alreadyPausedVideo, endedVideo],
+    animations: [runningAnim, prePausedAnim, annotectAnim],
   });
 
   const controller = createAnimationPauseController({ includeVideos: true });
@@ -162,8 +162,8 @@ test("pauses running animations and playing videos while keeping Visor UI and pr
   assert.equal(runningAnim.playState, "paused");
   assert.equal(prePausedAnim.playCalls, 0);
   assert.equal(prePausedAnim.pauseCalls, 0);
-  assert.equal(visorAnim.playState, "running");
-  assert.equal(visorAnim.pauseCalls, 0);
+  assert.equal(annotectAnim.playState, "running");
+  assert.equal(annotectAnim.pauseCalls, 0);
 
   assert.equal(playingVideo.paused, true);
   assert.equal(alreadyPausedVideo.pauseCalls, 0);
@@ -179,7 +179,7 @@ test("pauses running animations and playing videos while keeping Visor UI and pr
     pausedVideoCount: 1,
   });
 
-  // Resuming restores only resources paused by Visor; previously paused media stays paused.
+  // Resuming restores only resources paused by Annotect; previously paused media stays paused.
   controller.resume();
   assert.equal(runningAnim.playState, "running");
   assert.equal(prePausedAnim.playState, "paused");
@@ -249,12 +249,12 @@ test("supports selected-element scope and reconciles when selection or video set
 
 test("reacts to newly started animations and host mutations via microtasks and cleans up on dispose", async (context) => {
   const hostNode = createElement("div");
-  const visorNode = createElement("div", { attributes: { "data-pageprobe-ui": "" } });
+  const annotectNode = createElement("div", { attributes: { "data-annotect-ui": "" } });
   const animations = [];
   const rejectingVideo = createVideo({ paused: false, rejectPlay: true });
 
   const env = installEnvironment(context, {
-    rootChildren: [hostNode, visorNode, rejectingVideo],
+    rootChildren: [hostNode, annotectNode, rejectingVideo],
     animations,
   });
 
@@ -269,10 +269,10 @@ test("reacts to newly started animations and host mutations via microtasks and c
   await Promise.resolve();
   assert.equal(lateAnim.playState, "paused");
 
-  // Visor-only mutation is ignored; host mutation reconciles another late animation.
+  // Annotect-only mutation is ignored; host mutation reconciles another late animation.
   const secondLateAnim = createAnimation(hostNode, "running");
   animations.push(secondLateAnim);
-  env.observers[0].trigger([{ target: visorNode }]);
+  env.observers[0].trigger([{ target: annotectNode }]);
   await Promise.resolve();
   assert.equal(secondLateAnim.playState, "running");
 

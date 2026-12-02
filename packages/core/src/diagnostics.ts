@@ -3,8 +3,8 @@ import {
   MAX_DIAGNOSTIC_URL_LENGTH,
   type DiagnosticLog,
   type NetworkFailure,
-} from "@visor/protocol";
-import { isPageProbeBridgeRequest, type PageProbeBridge } from "./bridge.js";
+} from "@annotect/protocol";
+import { isAnnotectBridgeRequest, type AnnotectBridge } from "./bridge.js";
 
 function removeUrlDetails(value: string, base?: string) {
   try {
@@ -22,7 +22,7 @@ function removeUrlDetails(value: string, base?: string) {
 
 type DiagnosticListener = (diagnostic: DiagnosticLog | NetworkFailure) => void;
 
-function createDiagnosticListener(bridge: PageProbeBridge): DiagnosticListener {
+function createDiagnosticListener(bridge: AnnotectBridge): DiagnosticListener {
   let inFlight = 0;
   return async (diagnostic) => {
     if (inFlight >= 4) return;
@@ -40,7 +40,7 @@ function createDiagnosticListener(bridge: PageProbeBridge): DiagnosticListener {
 const consoleSubscribers = new Set<DiagnosticListener>();
 let restoreConsole: (() => void) | undefined;
 
-export function installConsoleErrorInterceptor(bridge: PageProbeBridge): () => void {
+export function installConsoleErrorInterceptor(bridge: AnnotectBridge): () => void {
   if (!consoleSubscribers.size) {
     const original = console.error;
     let active = true;
@@ -78,7 +78,7 @@ export function installConsoleErrorInterceptor(bridge: PageProbeBridge): () => v
 const fetchSubscribers = new Set<DiagnosticListener>();
 let restoreFetch: (() => void) | undefined;
 
-export function installFetchFailureInterceptor(bridge: PageProbeBridge): () => void {
+export function installFetchFailureInterceptor(bridge: AnnotectBridge): () => void {
   if (typeof window === "undefined" || typeof window.fetch !== "function") return () => {};
   if (!fetchSubscribers.size) {
     const original = window.fetch;
@@ -108,7 +108,7 @@ export function installFetchFailureInterceptor(bridge: PageProbeBridge): () => v
       }
 
       try {
-        if (isPageProbeBridgeRequest(args[0])) return result;
+        if (isAnnotectBridgeRequest(args[0])) return result;
         const subscribers = [...fetchSubscribers];
         void result.then(
           (response) => { if (!response.ok && response.type !== "opaque") reportFailure(subscribers, response.status); },

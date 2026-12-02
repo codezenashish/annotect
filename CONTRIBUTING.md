@@ -1,4 +1,4 @@
-# Contributing to PageProbe
+# Contributing to Annotect
 
 Follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues using the [private reporting guidance](SECURITY.md).
 

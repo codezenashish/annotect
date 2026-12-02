@@ -1,7 +1,7 @@
+import { integrationPath, test, integrationModulePath } from "./fixtures/integration";
 import { spawnSync } from "node:child_process";
-import fs from "node:fs";
 import path from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 function runNodeScript(source: string, cwd = process.cwd()) {
   const result = spawnSync(process.execPath, ["--input-type=module", "-e", source], {
@@ -16,9 +16,9 @@ function runNodeScript(source: string, cwd = process.cwd()) {
   };
 }
 
-test.describe("Phase 06 UI isolation, SSR hydration, and Vite production exclusion", () => {
+test.describe("Phase 06 UI isolation, SSR hydration, and production demo activation", () => {
   test("Toolbar and anchored dialogs live in Shadow DOM and resist hostile host global CSS", async ({ page }) => {
-    await page.goto("/");
+    await page.goto(integrationPath);
 
     // Inject aggressive global CSS overrides including *, html/body inherited properties, and button !important rules.
     await page.evaluate(() => {
@@ -46,15 +46,15 @@ test.describe("Phase 06 UI isolation, SSR hydration, and Vite production exclusi
       document.head.appendChild(style);
     });
 
-    // No light-DOM token <style data-pageprobe-ui> tag should be injected into document.
+    // No light-DOM token <style data-annotect-ui> tag should be injected into document.
     const lightDomTokenStyles = await page.evaluate(() => {
-      return [...document.querySelectorAll("style[data-pageprobe-ui]")].filter(
+      return [...document.querySelectorAll("style[data-annotect-ui]")].filter(
         (el) => el.textContent?.includes("--pp-font"),
       ).length;
     });
     expect(lightDomTokenStyles).toBe(0);
 
-    const launcher = page.getByRole("button", { name: "Open Visor toolbar" });
+    const launcher = page.getByRole("button", { name: "Open Annotect toolbar" });
     await expect(launcher).toBeVisible();
 
     const launcherIsolation = await launcher.evaluate((el) => {
@@ -112,9 +112,9 @@ test.describe("Phase 06 UI isolation, SSR hydration, and Vite production exclusi
   });
 
   test("Shadow DOM pointer drag, focus preservation, keyboard shortcut restoration, and inspect exclusion work", async ({ page }) => {
-    await page.goto("/");
+    await page.goto(integrationPath);
 
-    const toolbar = page.locator('[role="group"][aria-label="Visor"]');
+    const toolbar = page.locator('[role="group"][aria-label="Annotect"]');
     await expect(toolbar).toBeVisible();
     const beforeBox = await toolbar.boundingBox();
     expect(beforeBox).not.toBeNull();
@@ -149,7 +149,7 @@ test.describe("Phase 06 UI isolation, SSR hydration, and Vite production exclusi
       });
     }).toBe("Inspect");
 
-    // Hovering toolbar controls during Inspect mode must NOT trigger hover tooltip for Visor UI.
+    // Hovering toolbar controls during Inspect mode must NOT trigger hover tooltip for Annotect UI.
     const inspectBox = await inspectButton.boundingBox();
     expect(inspectBox).not.toBeNull();
     await page.mouse.move(inspectBox!.x + inspectBox!.width / 2, inspectBox!.y + inspectBox!.height / 2);
@@ -176,10 +176,10 @@ test.describe("Phase 06 UI isolation, SSR hydration, and Vite production exclusi
       `
       import { createElement } from "react";
       import { renderToString } from "react-dom/server";
-      import { PageProbe } from "./dist/index.js";
+      import { AnnotectInspector } from "./dist/index.js";
 
       const hostTree = (enabled) => createElement(
-        PageProbe,
+        AnnotectInspector,
         { enabled },
         createElement("main", { id: "ssr-host" },
           createElement("h1", null, "Server Rendered App"),
@@ -203,26 +203,13 @@ test.describe("Phase 06 UI isolation, SSR hydration, and Vite production exclusi
     expect(enabledHtml).toBe('<main id="ssr-host"><h1>Server Rendered App</h1><button type="button" id="ssr-cta">Click target</button></main>');
     expect(disabledHtml).toBe(enabledHtml);
     expect(enabledHtml).not.toContain("pp-inspect-toolbar");
-    expect(enabledHtml).not.toContain("data-pageprobe-ui");
-
-    // Let the fixture finish loading its optimized React dependencies before reading their URLs.
-    await page.goto("/");
-    await expect(page.getByRole("button", { name: "Open Visor toolbar" })).toBeVisible();
-    const pageProbeResponse = await page.request.get("/@fs" + path.join(process.cwd(), "packages", "react", "dist", "PageProbe.js"));
-    const demoResponse = await page.request.get("/src/main.tsx");
-    expect(pageProbeResponse.ok()).toBe(true);
-    expect(demoResponse.ok()).toBe(true);
-    const reactUrl = (await pageProbeResponse.text()).match(/\/node_modules\/\.vite\/deps\/react\.js\?v=[a-zA-Z0-9_-]+/)?.[0];
-    const reactDomUrl = (await demoResponse.text()).match(/\/node_modules\/\.vite\/deps\/react-dom_client\.js\?v=[a-zA-Z0-9_-]+/)?.[0];
-    expect(reactUrl, "Expected Vite's optimized React module").toBeDefined();
-    expect(reactDomUrl, "Expected Vite's optimized React DOM client module").toBeDefined();
+    expect(enabledHtml).not.toContain("data-annotect-ui");
 
     const pageErrors: string[] = [];
     const consoleErrors: string[] = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
     page.on("console", (msg) => {
       const text = msg.text();
-      if (/\[vite\]|WebSocket connection to 'ws:\/\/127\.0\.0\.1:5173/i.test(text)) return;
       if (msg.type() === "error" || (msg.type() === "warning" && /hydrat/i.test(text))) {
         consoleErrors.push(`[${msg.type()}] ${text}`);
       }
@@ -237,26 +224,16 @@ test.describe("Phase 06 UI isolation, SSR hydration, and Vite production exclusi
         contentType: "text/html; charset=utf-8",
         body: `<!doctype html>
 <html>
-  <head>
-    <script type="module">
-      import { injectIntoGlobalHook } from "/@react-refresh";
-      injectIntoGlobalHook(window);
-      window.$RefreshReg$ = () => {};
-      window.$RefreshSig$ = () => (type) => type;
-    </script>
-  </head>
   <body>
     <div id="ssr-root">${ssrMarkup}</div>
     <script type="module">
-      import React from "${reactUrl}";
-      import ReactDomClient from "${reactDomUrl}";
-      import { PageProbe } from "/@fs${path.join(process.cwd(), "packages", "react", "dist", "PageProbe.js")}";
+      import { React, hydrateRoot, AnnotectInspector } from "${integrationModulePath}";
 
       window.__hydrationDone = false;
-      ReactDomClient.hydrateRoot(
+      hydrateRoot(
         document.getElementById("ssr-root"),
         React.createElement(
-          PageProbe,
+          AnnotectInspector,
           { enabled: ${enabled ? "true" : "false"} },
           React.createElement(
             "main",
@@ -277,7 +254,7 @@ test.describe("Phase 06 UI isolation, SSR hydration, and Vite production exclusi
     await page.goto("/__phase06-ssr-hydration?enabled=true");
     await page.waitForFunction(() => (window as unknown as { __hydrationDone?: boolean }).__hydrationDone === true);
     await expect(page.locator("#ssr-host h1")).toHaveText("Server Rendered App");
-    await expect(page.getByRole("button", { name: "Open Visor toolbar" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open Annotect toolbar" })).toBeVisible();
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);
 
@@ -286,24 +263,20 @@ test.describe("Phase 06 UI isolation, SSR hydration, and Vite production exclusi
     await page.waitForFunction(() => (window as unknown as { __hydrationDone?: boolean }).__hydrationDone === true);
     await expect(page.locator("#ssr-host h1")).toHaveText("Server Rendered App");
     await page.waitForTimeout(150);
-    expect(await page.locator("[data-pageprobe-ui]").count()).toBe(0);
+    expect(await page.locator("[data-annotect-ui]").count()).toBe(0);
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);
   });
 
-  test("Vite production build excludes PageProbe runtime code when gated with import.meta.env.DEV", async () => {
-    const distAssetsDir = path.join(process.cwd(), "examples", "react-vite", "dist", "assets");
-    expect(fs.existsSync(distAssetsDir)).toBe(true);
-    const files = fs.readdirSync(distAssetsDir).filter((file) => file.endsWith(".js"));
-    expect(files.length).toBeGreaterThan(0);
-
-    const bundleText = files
-      .map((file) => fs.readFileSync(path.join(distAssetsDir, file), "utf8"))
-      .join("\n");
-
-    expect(bundleText).not.toContain("pp-inspect-toolbar");
-    expect(bundleText).not.toContain("InspectToolbar");
-    expect(bundleText).not.toContain("createPageProbeBridge");
-    expect(bundleText).not.toContain("pageprobe.annotations.v1");
+  test("marketing site serves its inspector only after hydration in production", async ({ page, request }) => {
+    const response = await request.get("/");
+    expect(response.ok()).toBe(true);
+    expect(await response.text()).not.toContain('class="pp-overlay-host"');
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Annotect", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open Annotect toolbar" })).toBeVisible();
+    expect(errors).toEqual([]);
   });
 });

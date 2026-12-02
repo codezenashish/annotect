@@ -4,18 +4,18 @@
 
 ### React props
 
-Import `PageProbe` from `@visor/react` in a development-only client entry. Its peer range starts at React 18. The workspace demo uses React 19.
+Import `AnnotectInspector` from `annotect` in a development-only client entry. The package supports React 18 and 19. The workspace demo uses React 19.
 
-<DocTable label="PageProbe props">
+<DocTable label="AnnotectInspector props">
 
 | Prop | Behavior |
 | --- | --- |
 | `enabled` | Mount the inspector after hydration. Defaults to false. |
 | `children` | Render the host’s React content. |
 | `projectKey` | Scope preferences and toolbar position to a project. |
-| `bridge` | Optional PageProbeBridge for snapshots and diagnostics. |
+| `bridge` | Optional AnnotectBridge for snapshots and diagnostics. |
 | `diagnostics` | Opt in to consoleErrors and fetchFailures independently. Requires a bridge. |
-| `persistence` | Boolean or PageProbePersistenceOptions. Enabled by default where storage is available. |
+| `persistence` | Boolean or AnnotectPersistenceOptions. Enabled by default where storage is available. |
 | `componentAdapter` | Supply component names and optional workspace-relative `sourceFile` and one-based `sourceLine` for export. Unavailable fields are omitted. |
 | `onSnapshot` | Receive a new element snapshot. With a bridge, runs after a successful write. |
 | `onGroupSnapshot` | Receive the redacted snapshots for a new area annotation. |
@@ -33,7 +33,7 @@ Import `PageProbe` from `@visor/react` in a development-only client entry. Its p
 
 | Export | Behavior |
 | --- | --- |
-| `createPageProbeBridge` | Construct a loopback client using a runtime pairing token. Call connect() to pair explicitly. |
+| `createAnnotectBridge` | Construct a loopback client using a runtime pairing token. Call connect() to pair explicitly. |
 | `createElementSnapshot` | Capture a redacted element snapshot. |
 | `sendElementSnapshot` | Send an existing snapshot through a paired bridge. |
 | `inspectAndSendElement` | Capture, send, and return the snapshot. |
@@ -44,7 +44,7 @@ Import `PageProbe` from `@visor/react` in a development-only client entry. Its p
 
 <SmallText>
 
-The React entry also exports types for props, persistence, the bridge, snapshots, and component adapters. `@visor/core` exposes annotation, geometry, hierarchy, animation, session, feedback, and sync helpers. `@visor/protocol` owns the wire types and constants.
+The React entry also exports types for props, persistence, the bridge, snapshots, and component adapters. Import `annotect/tokens.css` to use the optional tokens stylesheet. The Node bridge API is available from `annotect/bridge`.
 
 [React exports](https://github.com/codezenashish/visor/blob/main/packages/react/src/index.ts) · [Core exports](https://github.com/codezenashish/visor/blob/main/packages/core/src/index.ts)
 
@@ -56,7 +56,7 @@ The React entry also exports types for props, persistence, the bridge, snapshots
 
 ### Bridge HTTP
 
-The local `pageprobe` CLI binds to `127.0.0.1:4141` by default. Set `PAGEPROBE_PORT` or pass `--port`, which takes precedence. Configure exact trusted development origins with `PAGEPROBE_ALLOWED_ORIGINS`. The defaults are HTTP localhost and 127.0.0.1 on port 5173.
+The local `annotect` CLI binds to `127.0.0.1:4141` by default. Set `ANNOTECT_PORT` or pass `--port`, which takes precedence. Configure exact trusted development origins with `ANNOTECT_ALLOWED_ORIGINS`. The defaults are HTTP localhost and 127.0.0.1 on port 5173.
 
 <SmallText>
 

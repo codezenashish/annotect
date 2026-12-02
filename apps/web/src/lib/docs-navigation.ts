@@ -17,7 +17,7 @@ export const docsSections: readonly DocsLink[] = [
 ];
 
 export const docsResources = [
-  { label: "Changelog", href: `${sourceUrl}/CHANGELOG.md` },
+  { label: "Changelog", href: "/changelog" },
   { label: "Roadmap", href: `${sourceUrl}/docs/ROADMAP.md` },
   { label: "GitHub", href: repositoryUrl },
 ];

@@ -19,7 +19,7 @@ import {
 import { HugeiconsIcon, type HugeiconsIconProps } from "@hugeicons/react";
 import { motion } from "motion/react";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent as ReactKeyboardEvent, type MouseEventHandler, type Ref } from "react";
-import type { AnnotationRecord, AnnotationTargetState, InspectionDirection, LiveElementRegistry } from "@visor/core";
+import type { AnnotationRecord, AnnotationTargetState, InspectionDirection, LiveElementRegistry } from "@annotect/core";
 import { AnnotationPanel } from "./AnnotationPanel.js";
 import { ClearDialog } from "./ClearDialog.js";
 import { designTokens } from "./designTokens.js";
@@ -36,7 +36,7 @@ import {
   type UnresolvedAnnotationEntry,
 } from "./SettingsPanel.js";
 import { ShadowOverlay } from "./ShadowOverlay.js";
-import type { ProbeAppearance, ProbePreferences } from "./pageProbeAppearance.js";
+import type { ProbeAppearance, ProbePreferences } from "./annotectAppearance.js";
 import { toolbarStyles } from "./inspectToolbarStyles.js";
 import { useToolbarPosition } from "./useToolbarPosition.js";
 import { useToolbarTransition } from "./useToolbarTransition.js";
@@ -353,7 +353,7 @@ function InspectToolbarInner({
 
   return (
     <>
-      <motion.div ref={toolbar} className="pp-inspect-toolbar" data-pageprobe-ui data-expanded={isExpanded} data-settings-open={settingsOpen || clearOpen || panelOpen}
+      <motion.div ref={toolbar} className="pp-inspect-toolbar" data-annotect-ui data-expanded={isExpanded} data-settings-open={settingsOpen || clearOpen || panelOpen}
         style={{
           ...toolbarTransition.style,
           left: leftAnchored ? 8 : "auto",
@@ -361,7 +361,7 @@ function InspectToolbarInner({
           top: topAnchored ? 8 : "auto",
           bottom: topAnchored ? "auto" : position?.bottom,
         }}
-        {...appearance} dir="ltr" role="group" aria-label="Visor">
+        {...appearance} dir="ltr" role="group" aria-label="Annotect">
         {includeLocalStyles && <style>{toolbarStyles}</style>}
         <span className="pp-annotation-count" role="status">
           <span aria-hidden="true">{displayedCount}</span>
@@ -479,7 +479,7 @@ function InspectToolbarInner({
         <ToolbarButton
           icon={AiContentGenerator01Icon}
           expandedIcon={Cancel01Icon}
-          label={isExpanded ? "Collapse Visor toolbar" : "Open Visor toolbar"}
+          label={isExpanded ? "Collapse Annotect toolbar" : "Open Annotect toolbar"}
           expanded={isExpanded}
           controls={toolsId}
           buttonRef={launcher}

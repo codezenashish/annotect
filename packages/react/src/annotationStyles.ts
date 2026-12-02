@@ -1,15 +1,15 @@
 export const annotationStyles: string = `
-[data-pageprobe-ui].pp-annotation-layer {
+[data-annotect-ui].pp-annotation-layer {
   position: fixed;
   inset: 0;
   z-index: 2147483646;
   isolation: isolate;
   pointer-events: none;
-  color: var(--pageprobe-annotation-text, var(--pp-text));
+  color: var(--annotect-annotation-text, var(--pp-text));
   font: 500 var(--pp-text-md)/1.4 var(--pp-font);
 }
 
-[data-pageprobe-ui].pp-hover-inspector.pp-annotation-outlines { z-index: 0; }
+[data-annotect-ui].pp-hover-inspector.pp-annotation-outlines { z-index: 0; }
 .pp-annotation-layer .pp-annotation-area {
   position: absolute;
   border: 1px dashed var(--pp-outline-accent, var(--pp-selection-border));
@@ -53,7 +53,7 @@ export const annotationStyles: string = `
   border: 1px solid color-mix(in srgb, var(--pp-outline-accent, var(--pp-selection-border)) 45%, var(--pp-graphite));
   border-radius: var(--pp-radius-md);
   background: var(--pp-graphite);
-  color: var(--pageprobe-annotation-accent, var(--pp-toolbar-lime));
+  color: var(--annotect-annotation-accent, var(--pp-toolbar-lime));
   font-size: var(--pp-text-xs);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -90,10 +90,10 @@ export const annotationStyles: string = `
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--pp-border) transparent;
-  border: 1px solid var(--pageprobe-annotation-border, var(--pp-border));
+  border: 1px solid var(--annotect-annotation-border, var(--pp-border));
   border-radius: var(--pp-space-4);
-  background: var(--pageprobe-annotation-panel, var(--pp-toolbar-surface));
-  color: var(--pageprobe-annotation-text, var(--pp-text));
+  background: var(--annotect-annotation-panel, var(--pp-toolbar-surface));
+  color: var(--annotect-annotation-text, var(--pp-text));
   box-shadow: none;
   pointer-events: auto;
   cursor: default !important;
@@ -254,7 +254,7 @@ export const annotationStyles: string = `
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  border: 1px solid var(--pageprobe-annotation-border, var(--pp-border));
+  border: 1px solid var(--annotect-annotation-border, var(--pp-border));
   border-radius: var(--pp-radius-sm);
   padding: calc(var(--pp-space-1) / 2) var(--pp-space-1);
 }
@@ -265,10 +265,10 @@ export const annotationStyles: string = `
   width: 100%;
   margin: 0;
   padding: var(--pp-space-2);
-  border: 1px solid var(--pageprobe-annotation-border, var(--pp-input-border));
+  border: 1px solid var(--annotect-annotation-border, var(--pp-input-border));
   border-radius: var(--pp-radius-md);
   background: var(--pp-input-bg);
-  color: var(--pageprobe-annotation-text, var(--pp-text));
+  color: var(--annotect-annotation-text, var(--pp-text));
   font: inherit;
   cursor: text !important;
 }
@@ -281,7 +281,7 @@ export const annotationStyles: string = `
 
 .pp-annotation-layer .pp-annotation-feedback {
   flex: none;
-  border: 1px solid var(--pageprobe-annotation-border, var(--pp-input-border));
+  border: 1px solid var(--annotect-annotation-border, var(--pp-input-border));
   border-radius: var(--pp-radius-xl);
   background: var(--pp-input-bg);
 }
@@ -307,7 +307,7 @@ export const annotationStyles: string = `
 
 .pp-annotation-layer .pp-annotation-error {
   margin: var(--pp-space-1) 0 0;
-  color: var(--pageprobe-annotation-danger, var(--pp-danger));
+  color: var(--annotect-annotation-danger, var(--pp-danger));
   font-size: var(--pp-text-xs);
 }
 
@@ -318,15 +318,15 @@ export const annotationStyles: string = `
   gap: var(--pp-space-1);
   margin: 0 0 var(--pp-space-2);
   padding: var(--pp-space-1) var(--pp-space-2);
-  border: 1px solid var(--pageprobe-annotation-danger, var(--pp-danger));
+  border: 1px solid var(--annotect-annotation-danger, var(--pp-danger));
   border-radius: var(--pp-radius-sm);
   background: var(--pp-danger-soft);
-  color: var(--pageprobe-annotation-text, var(--pp-text));
+  color: var(--annotect-annotation-text, var(--pp-text));
   font-size: var(--pp-text-xs);
 }
 
 .pp-annotation-layer .pp-annotation-resolution-badge {
-  color: var(--pageprobe-annotation-danger, var(--pp-danger));
+  color: var(--annotect-annotation-danger, var(--pp-danger));
   font-weight: 700;
 }
 
@@ -475,7 +475,7 @@ export const annotationStyles: string = `
 
 .pp-annotation-layer .pp-annotation-actions .pp-annotation-remove {
   margin-inline-end: auto;
-  color: var(--pageprobe-annotation-danger, var(--pp-danger));
+  color: var(--annotect-annotation-danger, var(--pp-danger));
 }
 
 .pp-annotation-layer :is(button, textarea, .pp-annotation-group-name):focus-visible {
@@ -583,7 +583,7 @@ export const annotationStyles: string = `
 
 .pp-annotation-layer .pp-hierarchy-component-chip {
   padding: 1px 6px;
-  border: 1px solid var(--pageprobe-annotation-border, var(--pp-border));
+  border: 1px solid var(--annotect-annotation-border, var(--pp-border));
   border-radius: var(--pp-radius-full);
   background: var(--pp-surface);
   color: var(--pp-text);
@@ -621,7 +621,7 @@ export const annotationStyles: string = `
 
 .pp-annotation-layer .pp-hierarchy-node[aria-current="true"] {
   background: var(--pp-accent-soft);
-  color: var(--pageprobe-annotation-accent, var(--pp-accent));
+  color: var(--annotect-annotation-accent, var(--pp-accent));
   font-weight: 700;
 }
 
@@ -636,7 +636,7 @@ export const annotationStyles: string = `
 .pp-annotation-layer .pp-hierarchy-node-badge {
   flex: none;
   padding: 0 5px;
-  border: 1px solid var(--pageprobe-annotation-border, var(--pp-border));
+  border: 1px solid var(--annotect-annotation-border, var(--pp-border));
   border-radius: var(--pp-radius-full);
   background: var(--pp-surface);
   color: var(--pp-text-secondary);

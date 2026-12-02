@@ -61,10 +61,10 @@ export {
 } from "./animationControl.js";
 export {
   createBridgeSnapshotSynchronizer,
-  createPageProbeBridge,
+  createAnnotectBridge,
   type BridgeSnapshotSyncOptions,
   type BridgeSnapshotSynchronizer,
-  type PageProbeBridge,
+  type AnnotectBridge,
 } from "./bridge.js";
 export {
   createElementSnapshot,
@@ -134,4 +134,4 @@ export {
   type DomHierarchyNode,
   type ElementHierarchySnapshot,
 } from "./hierarchy.js";
-export type { ElementSnapshot } from "@visor/protocol";
+export type { ElementSnapshot } from "@annotect/protocol";

@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { integrationPath, test, integrationModulePath } from "./fixtures/integration";
+import { expect } from "@playwright/test";
 
 test.describe("Phase 02 — StrictMode animation controller & lifecycle", () => {
   test("StrictMode repeated toggles pause/resume CSS, WAAPI, and video while preserving pre-paused media and listener balance", async ({
@@ -23,7 +24,7 @@ test.describe("Phase 02 — StrictMode animation controller & lifecycle", () => 
           active.get(type)!.add(listener);
           addCounts[type] = (addCounts[type] ?? 0) + 1;
         }
-        return origAdd.call(this, type, listener, options);
+        if (listener) origAdd.call(this, type, listener, options);
       };
 
       Document.prototype.removeEventListener = function (
@@ -35,7 +36,7 @@ test.describe("Phase 02 — StrictMode animation controller & lifecycle", () => 
           active.get(type)?.delete(listener);
           removeCounts[type] = (removeCounts[type] ?? 0) + 1;
         }
-        return origRemove.call(this, type, listener, options);
+        if (listener) origRemove.call(this, type, listener, options);
       };
 
       (window as unknown as Record<string, unknown>).__ppListenerStats = () => {
@@ -51,7 +52,7 @@ test.describe("Phase 02 — StrictMode animation controller & lifecycle", () => 
       };
     });
 
-    await page.goto("/");
+    await page.goto(integrationPath);
 
     await page.evaluate(() => {
       const style = document.createElement("style");
@@ -109,7 +110,7 @@ test.describe("Phase 02 — StrictMode animation controller & lifecycle", () => 
       (window as unknown as Record<string, unknown>).__waapiRefs = { waapiRunning, waapiPrepaused };
     });
 
-    await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+    await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
 
     for (let cycle = 1; cycle <= 3; cycle += 1) {
       await page.getByRole("button", { name: "Pause website animations" }).click();
@@ -187,9 +188,9 @@ test.describe("Phase 02 — StrictMode animation controller & lifecycle", () => 
     const pageErrors: string[] = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
 
-    await page.goto("/");
-    await expect(page.locator('[role="group"][aria-label="Visor"]')).toHaveCount(1);
-    const mounted = await page.evaluate(async () => {
+    await page.goto(integrationPath);
+    await expect(page.locator('[role="group"][aria-label="Annotect"]')).toHaveCount(1);
+    const mounted = await page.evaluate(async (modulePath) => {
       const style = document.createElement("style");
       style.textContent = "@keyframes pp-remount-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }";
       document.head.appendChild(style);
@@ -206,14 +207,7 @@ test.describe("Phase 02 — StrictMode animation controller & lifecycle", () => 
       mountHost.id = "pp-remount-host";
       document.body.append(runningTarget, prePausedTarget, mountHost);
 
-      const [ReactMod, ReactDomClient, DevProbeMod] = await Promise.all([
-        import("/node_modules/.vite/deps/react.js"),
-        import("/node_modules/.vite/deps/react-dom_client.js"),
-        import("/src/DevPageProbe.tsx"),
-      ]);
-      const React = ReactMod.default ?? ReactMod;
-      const createRoot = ReactDomClient.createRoot ?? ReactDomClient.default?.createRoot;
-      const DevPageProbe = DevProbeMod.default;
+      const { React, createRoot, BridgeInspector } = await import(modulePath);
 
       let root: ReturnType<typeof createRoot> | null = null;
       const mount = () => {
@@ -222,7 +216,7 @@ test.describe("Phase 02 — StrictMode animation controller & lifecycle", () => 
           React.createElement(
             React.StrictMode,
             null,
-            React.createElement(DevPageProbe, { onSnapshot: () => {}, onGroupSnapshot: () => {} }),
+            React.createElement(BridgeInspector, { onSnapshot: () => {}, onGroupSnapshot: () => {} }),
           ),
         );
       };
@@ -234,12 +228,12 @@ test.describe("Phase 02 — StrictMode animation controller & lifecycle", () => 
       (window as unknown as Record<string, unknown>).__ppUnmount = unmount;
       mount();
       return true;
-    });
+    }, integrationModulePath);
     expect(mounted).toBe(true);
 
     // Target the second mounted toolbar (inside our isolated StrictMode mount's ShadowOverlay portal).
-    const remountToolbar = page.locator('[role="group"][aria-label="Visor"]').nth(1);
-    await remountToolbar.getByRole("button", { name: "Open Visor toolbar" }).click();
+    const remountToolbar = page.locator('[role="group"][aria-label="Annotect"]').nth(1);
+    await remountToolbar.getByRole("button", { name: "Open Annotect toolbar" }).click();
 
     await remountToolbar.getByRole("button", { name: "Pause website animations" }).click();
     await expect(remountToolbar.getByRole("button", { name: "Resume website animations" })).toHaveAttribute(
@@ -253,11 +247,11 @@ test.describe("Phase 02 — StrictMode animation controller & lifecycle", () => 
     }));
     expect(pausedPlayState).toEqual({ running: "paused", prepaused: "paused" });
 
-    // Unmount PageProbe -> must restore host running animation while preserving pre-paused animation.
+    // Unmount AnnotectInspector -> must restore host running animation while preserving pre-paused animation.
     await page.evaluate(() => {
       (window as unknown as { __ppUnmount: () => void }).__ppUnmount();
     });
-    await expect(page.locator('[role="group"][aria-label="Visor"]')).toHaveCount(1);
+    await expect(page.locator('[role="group"][aria-label="Annotect"]')).toHaveCount(1);
 
     const restoredPlayState = await page.evaluate(() => ({
       running: document.getElementById("pp-remount-running")!.getAnimations()[0]?.playState,
@@ -265,12 +259,12 @@ test.describe("Phase 02 — StrictMode animation controller & lifecycle", () => 
     }));
     expect(restoredPlayState).toEqual({ running: "running", prepaused: "paused" });
 
-    // Remount PageProbe under StrictMode -> fresh controller works cleanly.
+    // Remount AnnotectInspector under StrictMode -> fresh controller works cleanly.
     await page.evaluate(() => {
       (window as unknown as { __ppMount: () => void }).__ppMount();
     });
-    await expect(page.locator('[role="group"][aria-label="Visor"]')).toHaveCount(2);
-    await remountToolbar.getByRole("button", { name: "Open Visor toolbar" }).click();
+    await expect(page.locator('[role="group"][aria-label="Annotect"]')).toHaveCount(2);
+    await remountToolbar.getByRole("button", { name: "Open Annotect toolbar" }).click();
     await remountToolbar.getByRole("button", { name: "Pause website animations" }).click();
     await expect(remountToolbar.getByRole("button", { name: "Resume website animations" })).toHaveAttribute(
       "aria-pressed",

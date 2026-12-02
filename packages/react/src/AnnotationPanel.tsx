@@ -6,9 +6,9 @@ import {
   type AnnotationRecord,
   type AnnotationTargetState,
   type LiveElementRegistry,
-} from "@visor/core";
+} from "@annotect/core";
 import { useGeometryScheduler } from "./geometrySchedulerContext.js";
-import type { ProbeAppearance } from "./pageProbeAppearance.js";
+import type { ProbeAppearance } from "./annotectAppearance.js";
 import { settingsStyles } from "./settingsStyles.js";
 import { useToolbarAnchoredDialog } from "./useToolbarAnchoredDialog.js";
 
@@ -207,7 +207,7 @@ export function AnnotationPanel({
     <section
       ref={panel}
       id={id}
-      data-pageprobe-ui
+      data-annotect-ui
       data-open={open}
       inert={!open}
       {...appearance}

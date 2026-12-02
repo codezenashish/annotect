@@ -5,15 +5,15 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
-import type { AnnotationRecord, AnnotationTargetState } from "@visor/core";
+import type { AnnotationRecord, AnnotationTargetState } from "@annotect/core";
 import {
   accentOptions,
   type ContextDetailLevel,
   type InspectShortcut,
   type ProbeAppearance,
   type ProbePreferences,
-} from "./pageProbeAppearance.js";
-import { pageProbeVersion } from "./designTokens.js";
+} from "./annotectAppearance.js";
+import { annotectVersion } from "./designTokens.js";
 import {
   CONTEXT_DETAIL_OPTIONS,
   INSPECT_SHORTCUT_OPTIONS,
@@ -245,8 +245,8 @@ export function SettingsPanel({
 
   const handleDownloadSettingsJson = useCallback(() => {
     const payload = exportSettingsJson(preferences, { toolbarPosition, projectKey });
-    if (triggerJsonDownload(payload, "visor-settings.json")) {
-      setFeedback({ tone: "success", message: "Downloaded visor-settings.json." });
+    if (triggerJsonDownload(payload, "annotect-settings.json")) {
+      setFeedback({ tone: "success", message: "Downloaded annotect-settings.json." });
       return;
     }
     setFeedback({ tone: "error", message: "Settings file download is unavailable." });
@@ -272,7 +272,7 @@ export function SettingsPanel({
   const footerNote = footerFeedback?.message ?? `Saved for ${projectLabel ?? "this project"}`;
 
   return (
-    <section ref={panel} id={id} data-pageprobe-ui data-open={open} inert={!open} {...appearance}
+    <section ref={panel} id={id} data-annotect-ui data-open={open} inert={!open} {...appearance}
       className="pp-settings-panel pp-preferences-panel" dir="ltr" role="dialog" aria-labelledby={`${id}-title`}
       aria-hidden={!open}>
       <style>{settingsStyles + preferencesPanelStyles}</style>
@@ -282,8 +282,8 @@ export function SettingsPanel({
         transition={transition}
       >
         <header className="pp-settings-header">
-          <h2 id={`${id}-title`}>Visor <span className="pp-settings-sr-only">Settings</span></h2>
-          <span className="pp-version">v{pageProbeVersion}</span>
+          <h2 id={`${id}-title`}>Annotect <span className="pp-settings-sr-only">Settings</span></h2>
+          <span className="pp-version">v{annotectVersion}</span>
           <button type="button" className="pp-settings-close" aria-label="Close settings"
             onClick={() => onClose(true)}>
             <HugeiconsIcon icon={Cancel01Icon} strokeWidth={1.75} aria-hidden="true" />
@@ -652,7 +652,7 @@ export function SettingsPanel({
                             id={`${id}-import-json`}
                             className="pp-setting-textarea"
                             aria-describedby={`${id}-import-json-desc`}
-                            placeholder='{"schema":"pageprobe.settings","version":1,...}'
+                            placeholder='{"schema":"annotect.settings","version":1,...}'
                             rows={3}
                             value={importDraft}
                             onChange={(event) => setImportDraft(event.currentTarget.value)}

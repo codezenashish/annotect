@@ -3,8 +3,8 @@
 ## Current system
 
 ```text
-React host or Vite demo
-  └─ PageProbe inspector and annotation UI
+React host or marketing site
+  └─ AnnotectInspector inspector and annotation UI
        ├─ DOM hit testing, geometry, and browser overlays
        ├─ In-memory annotation state for this mount
        └─ Optional paired HTTP client
@@ -14,16 +14,15 @@ React host or Vite demo
 
 | Workspace | Responsibility and technology |
 | --- | --- |
-| [`packages/core`](../packages/core) | `@visor/core`. Browser geometry, area selection, element snapshots, diagnostics, and the bridge client. Depends on the protocol and has no React dependency. |
-| [`packages/react`](../packages/react) | `@visor/react`. React lifecycle integration, inspection gestures, and overlay UI. Re-exports the existing browser helpers from core. |
-| [`packages/cli`](../packages/cli) | `@visor/cli`. The `pageprobe` command and Node HTTP bridge. Owns pairing, CORS, validation, and session storage. |
-| [`packages/visor`](../packages/visor) | Local `visor` facade for the development-only React component. |
-| [`packages/visor-mcp`](../packages/visor-mcp) | Local stdio MCP command backed by the existing CLI bridge and its read-only snapshot API. |
-| [`packages/protocol`](../packages/protocol) | `@visor/protocol`. Wire types and constants shared by the core and CLI. |
-| `examples/react-vite` | Optional local React and Vite demo. Its production build excludes the dev inspector and pairing flow. |
+| [`packages/core`](../packages/core) | `@annotect/core`. Browser geometry, area selection, element snapshots, diagnostics, and the bridge client. Depends on the protocol and has no React dependency. |
+| [`packages/react`](../packages/react) | `@annotect/react`. React lifecycle integration, inspection gestures, and overlay UI. Re-exports the existing browser helpers from core. |
+| [`packages/cli`](../packages/cli) | `@annotect/cli`. The `annotect` command and Node HTTP bridge. Owns pairing, CORS, validation, and session storage. |
+| [`packages/annotect`](../packages/annotect) | Public `annotect` package and command dispatcher. |
+| [`packages/annotect-mcp`](../packages/annotect-mcp) | Stdio MCP implementation backed by the existing CLI bridge and its read-only snapshot API. |
+| [`packages/protocol`](../packages/protocol) | `@annotect/protocol`. Wire types and constants shared by the core and CLI. |
 | [`apps/web`](../apps/web) | Next.js App Router workspace for the marketing site. |
 
-The React adapter depends on core, and core and the CLI both depend on the protocol. pnpm links the workspaces. Turborepo builds dependencies before development and type checking. TypeScript compiles the packages, and Vite bundles the demo.
+The facade depends on the React adapter. The adapter depends on core and protocol. Core and the CLI both depend on protocol. The MCP command depends on the CLI and protocol. pnpm links the workspaces. Turborepo builds dependencies before development and type checking. Only `packages/annotect` is published. Its build assembles compiled modules and declarations from the five private workspaces into package-local paths. The browser entry reaches the React adapter, core, and shared protocol. The executable and Node-only `annotect/bridge` export reach the server modules. Next.js builds the marketing site, which also serves the live demo.
 
 ## Browser and bridge data flow
 
@@ -31,7 +30,7 @@ The toolbar activates inspection. The inspector hit-tests the page and uses DOM 
 
 Adding a new comment can generate an element snapshot. Comment text remains in client state. With a paired bridge, the browser sends that snapshot as JSON, along with any separately enabled diagnostics. The bridge authenticates the session, validates writes, and exposes session-scoped reads. See [API and limits](API.md).
 
-The client compiles [annotation.css](../packages/react/src/annotation.css), the shared design-token source, during its build. `PageProbe` gates inspector mounting until client hydration completes so SSR emits no inspector markup, and embeds the compiled tokens directly inside open Shadow DOM hosts for the toolbar, hover/annotation overlays, dialogs, and popovers without injecting light-DOM token stylesheets. Only the optional Inspect crosshair rule is applied at document scope while inspecting. Top-layer host elements (`<dialog>.showModal()`, open `[popover]`, fullscreen subtrees) render above Visor's fixed `z-index` overlay and toolbar hosts (`2147483646`/`2147483647`). Snapshots use curated DOM data and computed styles.
+The client compiles [annotation.css](../packages/react/src/annotation.css), the shared design-token source, during its build. `AnnotectInspector` gates inspector mounting until client hydration completes so SSR emits no inspector markup, and embeds the compiled tokens directly inside open Shadow DOM hosts for the toolbar, hover/annotation overlays, dialogs, and popovers without injecting light-DOM token stylesheets. Only the optional Inspect crosshair rule is applied at document scope while inspecting. Top-layer host elements (`<dialog>.showModal()`, open `[popover]`, fullscreen subtrees) render above Annotect's fixed `z-index` overlay and toolbar hosts (`2147483646`/`2147483647`). Snapshots use curated DOM data and computed styles.
 
 ## Design decisions from the feasibility review
 

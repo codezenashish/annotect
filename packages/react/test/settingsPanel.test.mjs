@@ -3,11 +3,11 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createAnnotationStore, exportFeedback } from "@visor/core";
+import { createAnnotationStore, exportFeedback } from "@annotect/core";
 import { AnnotationPopover } from "../dist/AnnotationPopover.js";
 import { InspectToolbar } from "../dist/InspectToolbar.js";
 import { toolbarStyles } from "../dist/inspectToolbarStyles.js";
-import { PageProbe } from "../dist/PageProbe.js";
+import { AnnotectInspector } from "../dist/AnnotectInspector.js";
 import { overlayHostStyles } from "../dist/outlineStyles.js";
 import {
   DEFAULT_PROBE_PREFERENCES,
@@ -58,7 +58,7 @@ test("persists validated preferences per project across simulated reloads and re
   const alphaKey = getSettingsStorageKey("project-alpha");
   const betaKey = getSettingsStorageKey("project-beta");
   assert.notEqual(alphaKey, betaKey);
-  assert.match(getSettingsStorageKey(), /^pageprobe\.settings\.v1\.origin:/);
+  assert.match(getSettingsStorageKey(), /^annotect\.settings\.v1\.origin:/);
 
   const saved = saveStoredPreferences(
     {
@@ -204,9 +204,9 @@ test("safe JSON export/import round-trips valid payloads and rejects malicious o
       preferences: DEFAULT_PROBE_PREFERENCES,
       toolbarPosition: { right: 16, bottom: 16, left: 0 },
     }),
-    `{"schema":"pageprobe.settings","version":1,"__proto__":{"evil":true},"preferences":${JSON.stringify(DEFAULT_PROBE_PREFERENCES)}}`,
-    `{"schema":"pageprobe.settings","version":1,"preferences":{"theme":"dark","accent":"Azure","showOutline":true,"showTooltip":true,"constructor":{}}}`,
-    `{"schema":"pageprobe.settings","version":1,"preferences":${JSON.stringify({
+    `{"schema":"annotect.settings","version":1,"__proto__":{"evil":true},"preferences":${JSON.stringify(DEFAULT_PROBE_PREFERENCES)}}`,
+    `{"schema":"annotect.settings","version":1,"preferences":{"theme":"dark","accent":"Azure","showOutline":true,"showTooltip":true,"constructor":{}}}`,
+    `{"schema":"annotect.settings","version":1,"preferences":${JSON.stringify({
       ...DEFAULT_PROBE_PREFERENCES,
       exportTemplate: "x".repeat(40_000),
     })}}`,
@@ -220,7 +220,7 @@ test("safe JSON export/import round-trips valid payloads and rejects malicious o
 
 test("computes and persists per-project toolbar corner presets cleanly", (context) => {
   const storage = installMemoryWindow(context);
-  assert.equal(getToolbarPositionStorageKey(), "pageprobe.toolbar.position");
+  assert.equal(getToolbarPositionStorageKey(), "annotect.toolbar.position");
   assert.notEqual(getToolbarPositionStorageKey("a"), getToolbarPositionStorageKey("b"));
 
   const topLeft = resolveToolbarCornerPosition("top-left", 1200, 800, 58, 58);
@@ -341,7 +341,7 @@ test("renders compact SettingsPanel tabs, theme/context/shortcut/corner/JSON/res
       onClose: () => {},
     }),
   );
-  assert.match(generalMarkup, /Visor/);
+  assert.match(generalMarkup, /Annotect/);
   assert.match(generalMarkup, /Context detail/);
   assert.match(generalMarkup, /aria-label="Shortcuts"/);
   assert.match(generalMarkup, /Alt\+Shift\+I/);
@@ -419,10 +419,10 @@ test("renders compact SettingsPanel tabs, theme/context/shortcut/corner/JSON/res
   );
   assert.match(toolbarMarkup, /aria-keyshortcuts="Alt\+Shift\+P"/);
 
-  const pageProbeMarkup = renderToStaticMarkup(
-    createElement(PageProbe, { enabled: true, projectKey: "docs-site" }, createElement("main", null, "App")),
+  const annotectMarkup = renderToStaticMarkup(
+    createElement(AnnotectInspector, { enabled: true, projectKey: "docs-site" }, createElement("main", null, "App")),
   );
-  assert.equal(pageProbeMarkup, "<main>App</main>");
+  assert.equal(annotectMarkup, "<main>App</main>");
 
   // Verify solid surfaces (no glassmorphism) and Shadow DOM / host-CSS isolation rules.
   assert.doesNotMatch(settingsStyles, /backdrop-filter/);

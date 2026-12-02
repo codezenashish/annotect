@@ -5,7 +5,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
-export function VisorShowcase({ describedBy }: { describedBy: string }) {
+export function AnnotectShowcase({ describedBy }: { describedBy: string }) {
   const [demoVersion, setDemoVersion] = useState(0);
 
   return (
@@ -27,7 +27,7 @@ export function VisorShowcase({ describedBy }: { describedBy: string }) {
         <iframe
           key={demoVersion}
           className="block h-152 w-full"
-          title="Visor interactive demo"
+          title="Annotect interactive demo"
           aria-describedby={describedBy}
           src="/showcase"
           sandbox="allow-scripts allow-downloads allow-forms"

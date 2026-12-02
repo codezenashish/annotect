@@ -1,4 +1,4 @@
-import { MAX_DIAGNOSTIC_URL_LENGTH, MAX_SNAPSHOT_TEXT_LENGTH } from "@visor/protocol";
+import { MAX_DIAGNOSTIC_URL_LENGTH, MAX_SNAPSHOT_TEXT_LENGTH } from "@annotect/protocol";
 import type {
   AnnotationElementReference,
   AnnotationKind,
@@ -89,7 +89,7 @@ export type DownloadFileResult =
   | { readonly ok: false; readonly reason: string };
 
 export const DEFAULT_FEEDBACK_TEMPLATE = [
-  "# Visor UI Feedback Export (v{{version}})",
+  "# Annotect UI Feedback Export (v{{version}})",
   "",
   "- Route: {{route}}",
   "- Annotations: {{count}}",
@@ -156,7 +156,7 @@ const inlineTags = new Set(["a", "em", "label", "span", "strong"]);
 
 const sensitiveTagNames = new Set(["input", "textarea", "select"]);
 const sensitiveSelectorPattern =
-  /\[data-pageprobe-private\b|\[contenteditable\b|type\s*=\s*["']?password\b|password|passwd|secret|token|api[-_]?key|auth|cookie|session/i;
+  /\[data-annotect-private\b|\[contenteditable\b|type\s*=\s*["']?password\b|password|passwd|secret|token|api[-_]?key|auth|cookie|session/i;
 
 const controlCharsPattern = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g;
 const singleLineBreakPattern = /[\r\n\t]+/g;
@@ -542,8 +542,8 @@ export function downloadFeedbackFile(
     ? "application/json;charset=utf-8"
     : "text/markdown;charset=utf-8";
   const filename = options.scope === "single" && options.annotationNumber !== undefined
-    ? `visor-annotation-${options.annotationNumber}.${extension}`
-    : `visor-feedback-v${FEEDBACK_EXPORT_SCHEMA_VERSION}.${extension}`;
+    ? `annotect-annotation-${options.annotationNumber}.${extension}`
+    : `annotect-feedback-v${FEEDBACK_EXPORT_SCHEMA_VERSION}.${extension}`;
 
   if (
     typeof document === "undefined" ||

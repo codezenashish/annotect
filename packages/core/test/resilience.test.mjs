@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createPageProbeBridge, installConsoleErrorInterceptor, installFetchFailureInterceptor } from "../dist/index.js";
+import { createAnnotectBridge, installConsoleErrorInterceptor, installFetchFailureInterceptor } from "../dist/index.js";
 
 function installBrowser(context, fetch) {
   globalThis.window = { fetch };
@@ -102,7 +102,7 @@ test("bridge recovers after a disconnect and pairs again after session rejection
     if (outcome === "offline") throw new Error("offline");
     return new Response("", { status: outcome === "rejected" ? 401 : 201 });
   });
-  const bridge = createPageProbeBridge({ pairingToken: "p".repeat(32) });
+  const bridge = createAnnotectBridge({ pairingToken: "p".repeat(32) });
   const snapshot = { htmlTagName: "button" };
   await bridge.connect();
   outcome = "offline";
@@ -121,7 +121,7 @@ test("unavailable fetch leaves diagnostics optional and returns a bridge connect
   installBrowser(context, undefined);
   installFetchFailureInterceptor({})();
   assert.equal(window.fetch, undefined);
-  const bridge = createPageProbeBridge({ pairingToken: "p".repeat(32) });
+  const bridge = createAnnotectBridge({ pairingToken: "p".repeat(32) });
   await assert.rejects(bridge.connect(), /cannot connect/);
 });
 
@@ -136,7 +136,7 @@ test("clearSnapshots sends DELETE /api/snapshot when paired and skips when unpai
     return new Response("", { status: 200 });
   });
 
-  const bridge = createPageProbeBridge({ pairingToken: "p".repeat(32) });
+  const bridge = createAnnotectBridge({ pairingToken: "p".repeat(32) });
   await bridge.clearSnapshots?.();
   assert.deepEqual(requests, []);
 

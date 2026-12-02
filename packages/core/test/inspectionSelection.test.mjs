@@ -40,7 +40,7 @@ test("area selection keeps relevant members in order with visible geometry relat
   const button = element("button", new Rectangle(25, 25, 35, 30), { children: [icon] });
   const image = element("img", new Rectangle(80, 25, 30, 30));
   const hidden = element("button", new Rectangle(25, 60, 30, 30), { styles: { opacity: "0" } });
-  const overlay = element("div", new Rectangle(25, 60, 45, 30), { attributes: ["[data-pageprobe-ui]"] });
+  const overlay = element("div", new Rectangle(25, 60, 45, 30), { attributes: ["[data-annotect-ui]"] });
   const card = element("section", new Rectangle(20, 20, 80, 75), { children: [button, image, hidden, overlay] });
   installPage(context, [card]);
 

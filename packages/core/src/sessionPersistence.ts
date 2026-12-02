@@ -1,4 +1,4 @@
-import { MAX_SNAPSHOT_TEXT_LENGTH, type ElementSnapshot } from "@visor/protocol";
+import { MAX_SNAPSHOT_TEXT_LENGTH, type ElementSnapshot } from "@annotect/protocol";
 import {
   ANNOTATION_SCHEMA_VERSION,
   parseSerializedAnnotations,
@@ -17,8 +17,8 @@ export const DEFAULT_SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 export const MAX_PERSISTED_ANNOTATIONS = 200;
 export const MAX_PERSISTED_SESSION_BYTES = 256 * 1024;
 export const MAX_PERSISTED_SESSIONS = 10;
-export const PERSISTED_ANNOTATION_KEY_PREFIX = "pageprobe.annotations.v1";
-export const PERSISTED_SESSION_ID_KEY_PREFIX = "pageprobe.session.v1";
+export const PERSISTED_ANNOTATION_KEY_PREFIX = "annotect.annotations.v1";
+export const PERSISTED_SESSION_ID_KEY_PREFIX = "annotect.session.v1";
 
 export interface StorageLike {
   readonly length?: number;
@@ -943,7 +943,7 @@ export function createAnnotationSessionPersistence(
         trimmed: built.trimmed,
       };
     } catch (firstError) {
-      // Attempt recovery on quota/write errors by evicting older Visor sessions and retrying compactly.
+      // Attempt recovery on quota/write errors by evicting older Annotect sessions and retrying compactly.
       pruneExpiredAndExcessSessions(timestamp, true);
       try {
         const retryPayload = buildCompactRetryJson(annotations, timestamp);

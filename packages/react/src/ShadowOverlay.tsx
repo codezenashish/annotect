@@ -1,6 +1,6 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { ProbeAppearance } from "./pageProbeAppearance.js";
+import type { ProbeAppearance } from "./annotectAppearance.js";
 
 interface ShadowOverlayProps {
   appearance: ProbeAppearance;
@@ -39,7 +39,7 @@ export function ShadowOverlay({ appearance, ariaHidden, styles, zIndex, children
     <div
       ref={attachHost}
       className="pp-overlay-host"
-      data-pageprobe-ui=""
+      data-annotect-ui=""
       {...appearance}
       style={zIndex !== undefined ? { zIndex } : undefined}
       aria-hidden={ariaHidden}

@@ -1,17 +1,17 @@
 export {
   createElementSnapshot,
-  createPageProbeBridge,
+  createAnnotectBridge,
   inspectAndSendElement,
   installConsoleErrorInterceptor,
   installFetchFailureInterceptor,
   sendElementSnapshot,
-} from "@visor/core";
+} from "@annotect/core";
 export type {
   ComponentHierarchyAdapter,
   ComponentHierarchyAdapterResult,
   ElementSnapshot,
-  PageProbeBridge,
-} from "@visor/core";
-export { PageProbe } from "./PageProbe.js";
-export type { PageProbePersistenceOptions, PageProbeProps } from "./PageProbe.js";
-export { Visor, type VisorProps } from "./Visor.js";
+  AnnotectBridge,
+} from "@annotect/core";
+export { AnnotectInspector } from "./AnnotectInspector.js";
+export type { AnnotectPersistenceOptions, AnnotectInspectorProps } from "./AnnotectInspector.js";
+export { Annotect, type AnnotectProps } from "./Annotect.js";

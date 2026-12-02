@@ -1,9 +1,9 @@
 export const inspectCursorStyles: string = `
-:root, :root *:not([data-pageprobe-ui], [data-pageprobe-ui] *) { cursor: crosshair !important; }
+:root, :root *:not([data-annotect-ui], [data-annotect-ui] *) { cursor: crosshair !important; }
 `;
 
 export const hoverInspectorStyles: string = `
-[data-pageprobe-ui].pp-hover-inspector {
+[data-annotect-ui].pp-hover-inspector {
   position: fixed;
   inset: 0;
   z-index: 2147483646;

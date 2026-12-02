@@ -1,5 +1,5 @@
 export const toolbarStyles: string = `
-[data-pageprobe-ui].pp-inspect-toolbar {
+[data-annotect-ui].pp-inspect-toolbar {
   --pp-collapsed-size: 48px;
   --pp-toolbar-inline-padding: calc(var(--pp-space-1) + 2px);
   --pp-expanded-height: calc(var(--pp-copy-height) + 2 * var(--pp-space-1) + 2px);
@@ -11,7 +11,7 @@ export const toolbarStyles: string = `
   --pp-toolbar-control-size: 34px;
   --pp-toolbar-icon-size: 18px;
   --pp-inspect-size: 38px;
-  --pp-fade-duration: var(--pageprobe-fade-duration, var(--pp-duration-fast));
+  --pp-fade-duration: var(--annotect-fade-duration, var(--pp-duration-fast));
 
   position: fixed;
   right: max(8px, env(safe-area-inset-right));
@@ -31,9 +31,9 @@ export const toolbarStyles: string = `
   padding: 0;
   border: 1px solid var(--pp-border);
   border-radius: calc(var(--pp-toolbar-shell-height) / 2);
-  background: var(--pageprobe-toolbar-background, var(--pp-toolbar-surface));
-  color: var(--pageprobe-toolbar-foreground, var(--pp-text));
-  box-shadow: var(--pageprobe-toolbar-shadow, none);
+  background: var(--annotect-toolbar-background, var(--pp-toolbar-surface));
+  color: var(--annotect-toolbar-foreground, var(--pp-text));
+  box-shadow: var(--annotect-toolbar-shadow, none);
   font: 400 14px/1.4 var(--pp-font);
   letter-spacing: normal;
   word-spacing: normal;
@@ -164,7 +164,7 @@ export const toolbarStyles: string = `
 
 .pp-inspect-toolbar .pp-tool[data-variant="grip"] button,
 .pp-inspect-toolbar[data-expanded="true"] > .pp-tool button {
-  color: var(--pageprobe-toolbar-muted, var(--pp-text-muted));
+  color: var(--annotect-toolbar-muted, var(--pp-text-muted));
 }
 
 .pp-inspect-toolbar .pp-tool[data-variant="copy"] button {
@@ -220,29 +220,29 @@ export const toolbarStyles: string = `
 
 .pp-inspect-toolbar .pp-tools button:is([aria-expanded="true"], [aria-pressed="true"], [data-active]) {
   color: var(--pp-accent);
-  background: var(--pageprobe-toolbar-active, var(--pp-accent-soft));
+  background: var(--annotect-toolbar-active, var(--pp-accent-soft));
 }
 
 .pp-inspect-toolbar .pp-tool[data-variant="inspect"] button[aria-pressed="true"] {
-  background: var(--pageprobe-toolbar-active, var(--pp-toolbar-inspect));
+  background: var(--annotect-toolbar-active, var(--pp-toolbar-inspect));
   color: var(--pp-toolbar-inspect-text);
 }
 
 .pp-inspect-toolbar .pp-tool[data-variant="copy"] button:disabled,
 .pp-inspect-toolbar button:disabled {
-  color: var(--pageprobe-toolbar-muted, var(--pp-text-secondary));
+  color: var(--annotect-toolbar-muted, var(--pp-text-secondary));
   opacity: .6;
   cursor: default;
 }
 
 @media (hover: hover) {
   .pp-inspect-toolbar[data-expanded="false"]:has(> .pp-tool button:hover) {
-    background: var(--pageprobe-toolbar-hover, var(--pp-surface-hover));
+    background: var(--annotect-toolbar-hover, var(--pp-surface-hover));
   }
 
   .pp-inspect-toolbar .pp-tools .pp-tool button:enabled:not(:is([aria-expanded="true"], [aria-pressed="true"], [data-active])):hover,
   .pp-inspect-toolbar[data-expanded="true"] > .pp-tool button:hover {
-    background: var(--pageprobe-toolbar-hover, var(--pp-surface-hover));
+    background: var(--annotect-toolbar-hover, var(--pp-surface-hover));
   }
 
   .pp-inspect-toolbar .pp-tool[data-variant="copy"] button:enabled:not([data-active]):hover {
@@ -250,7 +250,7 @@ export const toolbarStyles: string = `
   }
 
   .pp-inspect-toolbar .pp-tool[data-variant="inspect"] button[aria-pressed="true"]:hover {
-    background: color-mix(in srgb, var(--pageprobe-toolbar-active, var(--pp-toolbar-inspect)), var(--pp-toolbar-inspect-text) 8%);
+    background: color-mix(in srgb, var(--annotect-toolbar-active, var(--pp-toolbar-inspect)), var(--pp-toolbar-inspect-text) 8%);
   }
 
   .pp-inspect-toolbar .pp-tool[data-destructive] button:enabled:hover {
@@ -263,7 +263,7 @@ export const toolbarStyles: string = `
 .pp-inspect-toolbar button:enabled:active { transform: scale(.96); }
 
 .pp-inspect-toolbar button:focus-visible {
-  outline: 2px solid var(--pageprobe-toolbar-focus, var(--pp-accent));
+  outline: 2px solid var(--annotect-toolbar-focus, var(--pp-accent));
   outline-offset: -2px;
 }
 
@@ -330,7 +330,7 @@ export const toolbarStyles: string = `
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-pageprobe-ui].pp-inspect-toolbar {
+  [data-annotect-ui].pp-inspect-toolbar {
     --pp-fade-duration: 0ms;
   }
 }

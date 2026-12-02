@@ -1,5 +1,6 @@
+import { integrationPath, test, marketingTestOrigin } from "./fixtures/integration";
 import { spawn } from "node:child_process";
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, type Locator } from "@playwright/test";
 
 const BRIDGE_BASE_URL = "http://127.0.0.1:4141";
 
@@ -12,6 +13,7 @@ interface BridgeProcess {
 async function startBridgeProcess(): Promise<BridgeProcess> {
   const child = spawn(process.execPath, ["packages/cli/dist/index.js"], {
     cwd: process.cwd(),
+    env: { ...process.env, ANNOTECT_ALLOWED_ORIGINS: marketingTestOrigin },
     stdio: ["ignore", "pipe", "pipe"],
   });
 
@@ -80,7 +82,7 @@ test.describe("Phase 05 — Bridge snapshot synchronization and local reader aut
   test("BUG-07: bridge stays synced across create, group, edit, undo, redo, delete, reconnect, and clear", async ({ page }) => {
     const bridge = await startBridgeProcess();
     try {
-      await page.goto("/");
+      await page.goto(integrationPath);
 
       await page.getByLabel("Local bridge pairing token").fill(bridge.pairingToken);
       await page.getByRole("button", { name: "Pair bridge" }).click();
@@ -89,7 +91,7 @@ test.describe("Phase 05 — Bridge snapshot synchronization and local reader aut
       // Initially empty for local reader.
       expect(await readBridgeSnapshotText(bridge.readToken)).toBeNull();
 
-      await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+      await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
       const inspectButton = page.getByRole("button", { name: "Inspect", exact: true });
       if ((await inspectButton.getAttribute("aria-pressed")) !== "true") {
         await inspectButton.click();
@@ -172,17 +174,25 @@ test.describe("Phase 05 — Bridge snapshot synchronization and local reader aut
     }
   });
 
-  test("Local readToken enforces read-only non-browser access, redaction, and rejects mismatched/unauthenticated calls", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("Local readToken enforces read-only non-browser access, redaction, and rejects mismatched/unauthenticated calls", async ({ page }) => {
+    await page.addInitScript(() => {
+      let copiedText = "";
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          async writeText(text: string) { copiedText = text; },
+          async readText() { return copiedText; },
+        },
+      });
+    });
     const bridge = await startBridgeProcess();
     try {
-      await page.goto("/");
+      await page.goto(integrationPath);
       await page.getByLabel("Local bridge pairing token").fill(bridge.pairingToken);
       await page.getByRole("button", { name: "Pair bridge" }).click();
       await expect(page.getByText("Bridge paired for this tab.")).toBeVisible();
       await page.getByLabel("Send console errors and failed requests").check();
 
-      await page.getByRole("button", { name: "Open Visor toolbar" }).click();
+      await page.getByRole("button", { name: "Open Annotect toolbar" }).click();
       await page.getByRole("button", { name: "Inspectable button" }).click();
       await page.locator(".pp-annotation-popover textarea").fill("Check export never leaks bridge creds");
       await page.locator("button.pp-annotation-submit").click();
@@ -231,7 +241,7 @@ test.describe("Phase 05 — Bridge snapshot synchronization and local reader aut
       const readerWithAllowedOrigin = await fetch(`${BRIDGE_BASE_URL}/api/snapshot`, {
         headers: {
           Authorization: `Bearer ${bridge.readToken}`,
-          Origin: "http://127.0.0.1:5173",
+          Origin: marketingTestOrigin,
         },
       });
       expect(readerWithAllowedOrigin.status).toBe(403);

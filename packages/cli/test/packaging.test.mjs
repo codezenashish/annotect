@@ -13,12 +13,12 @@ function readJson(filePath) {
   return JSON.parse(readFileSync(filePath, "utf8"));
 }
 
-test("@visor/cli manifest, executable bin, dist artifacts, and pack list stay clean", async () => {
+test("@annotect/cli manifest, executable bin, dist artifacts, and pack list stay clean", async () => {
   const pkg = readJson(path.join(packageDir, "package.json"));
   assert.equal(pkg.private, true);
   assert.equal(pkg.license, "MIT");
   assert.deepEqual(pkg.files, ["dist", "LICENSE"]);
-  assert.deepEqual(pkg.bin, { pageprobe: "./dist/index.js" });
+  assert.deepEqual(pkg.bin, { annotect: "./dist/index.js" });
   assert.deepEqual(pkg.exports["."], {
     types: "./dist/index.d.ts",
     import: "./dist/index.js",
@@ -39,7 +39,7 @@ test("@visor/cli manifest, executable bin, dist artifacts, and pack list stay cl
   );
   for (const file of readdirSync(path.join(packageDir, "dist"))) {
     const stem = file.replace(/\.(d\.ts\.map|d\.ts|js\.map|js)$/, "");
-    assert.ok(srcStems.has(stem), `Unexpected orphan dist artifact in @visor/cli: dist/${file}`);
+    assert.ok(srcStems.has(stem), `Unexpected orphan dist artifact in @annotect/cli: dist/${file}`);
     if (file.endsWith(".map")) {
       const map = readJson(path.join(packageDir, "dist", file));
       assert.equal(map.sourcesContent, undefined, `Unexpected sourcesContent in dist/${file}`);
@@ -55,8 +55,8 @@ test("@visor/cli manifest, executable bin, dist artifacts, and pack list stay cl
   assert.ok(packedFiles.includes("dist/index.js"));
   for (const file of packedFiles) {
     assert.ok(
-      file === "package.json" || file === "LICENSE" || file.startsWith("dist/"),
-      `Unexpected packed file in @visor/cli: ${file}`,
+      file === "package.json" || file === "LICENSE" || file === "README.md" || file.startsWith("dist/"),
+      `Unexpected packed file in @annotect/cli: ${file}`,
     );
   }
 });

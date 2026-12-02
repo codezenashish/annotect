@@ -49,7 +49,6 @@ export default tseslint.config(
   {
     files: [
       "packages/react/src/**/*.{ts,tsx}",
-      "examples/react-vite/src/**/*.{ts,tsx}",
       "**/*.tsx",
       "src/use*.ts",
     ],

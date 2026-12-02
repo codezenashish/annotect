@@ -1,2 +1,2 @@
 export const designTokens: string;
-export const pageProbeVersion: string;
+export const annotectVersion: string;

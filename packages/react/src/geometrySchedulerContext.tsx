@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { createGeometryScheduler, type GeometryScheduler } from "@visor/core";
+import { createGeometryScheduler, type GeometryScheduler } from "@annotect/core";
 import { reportFailure } from "./runtimeGuards.js";
 
 const GeometrySchedulerContext = createContext<GeometryScheduler | null>(null);

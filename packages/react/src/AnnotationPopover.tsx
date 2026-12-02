@@ -7,7 +7,7 @@ import type {
   DomHierarchyNode,
   ElementHierarchySnapshot,
   readElementDetails,
-} from "@visor/core";
+} from "@annotect/core";
 import { ElementHierarchyView } from "./ElementHierarchyView.js";
 import {
   computePopoverHorizontalLayout,
@@ -21,7 +21,7 @@ import {
   type ReservedScreenshotAttachment,
 } from "./annotationTypes.js";
 import { useGeometryScheduler } from "./geometrySchedulerContext.js";
-import type { ContextDetailLevel } from "./pageProbeAppearance.js";
+import type { ContextDetailLevel } from "./annotectAppearance.js";
 import { createResizeObserver } from "./runtimeGuards.js";
 
 const popoverSpring = { type: "spring", stiffness: 420, damping: 35, mass: 0.7 } as const;
@@ -181,7 +181,7 @@ export function AnnotationPopover({
     if (!form) return;
 
     const viewport = window.visualViewport;
-    const toolbar = document.querySelector(".pp-inspect-toolbar[data-pageprobe-ui]");
+    const toolbar = document.querySelector(".pp-inspect-toolbar[data-annotect-ui]");
     const gap = resolvePopoverGap(getComputedStyle(form).getPropertyValue("--pp-space-2"));
     let lastFieldWidth = 0;
     const place = () => {

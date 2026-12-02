@@ -147,7 +147,7 @@ function collectScopedVideos(
 
 /**
  * Controls pausing and resuming browser-managed WAAPI/CSS animations and optional playing videos
- * without per-frame document scans, restoring only playback state owned by Visor.
+ * without per-frame document scans, restoring only playback state owned by Annotect.
  */
 export function createAnimationPauseController(
   options: AnimationPauseControllerOptions = {},
@@ -356,7 +356,7 @@ export function createAnimationPauseController(
       }
     }
 
-    // Release owned videos that are no longer eligible or paused by Visor.
+    // Release owned videos that are no longer eligible or paused by Annotect.
     for (const video of ownedVideos) {
       if (video.isConnected === false) {
         ownedVideos.delete(video);

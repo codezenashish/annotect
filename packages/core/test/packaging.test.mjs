@@ -51,7 +51,7 @@ function assertCleanCompiledPackage(dir) {
   }
 }
 
-test("@visor/protocol and @visor/core manifests, dist artifacts, and pack lists stay clean", async () => {
+test("@annotect/protocol and @annotect/core manifests, dist artifacts, and pack lists stay clean", async () => {
   assertCleanCompiledPackage(protocolDir);
   assertCleanCompiledPackage(packageDir);
 
@@ -61,7 +61,7 @@ test("@visor/protocol and @visor/core manifests, dist artifacts, and pack lists 
     assert.ok(packedFiles.includes("LICENSE"));
     for (const file of packedFiles) {
       assert.ok(
-        file === "package.json" || file === "LICENSE" || file.startsWith("dist/"),
+        file === "package.json" || file === "LICENSE" || file === "README.md" || file.startsWith("dist/"),
         `Unexpected packed file in ${dir}: ${file}`,
       );
       assert.ok(!file.startsWith(".turbo/"), `Unexpected .turbo artifact: ${file}`);

@@ -232,17 +232,17 @@ test("scrollClip handles nested scroll containers, open shadow roots, scaled con
   assert.equal(describeElement(new TestElement("span")), "span");
 });
 
-test("shared geometry scheduler batches updates, tracks shadow roots, avoids idle polling, and ignores Visor mutations", (context) => {
+test("shared geometry scheduler batches updates, tracks shadow roots, avoids idle polling, and ignores Annotect mutations", (context) => {
   const dom = installDom(context);
   const scheduler = createGeometryScheduler();
 
   const host = new TestElement("my-widget");
   const shadowChild = new TestElement("div");
   const shadowRoot = new TestShadowRoot(host, [shadowChild]);
-  const visorOverlay = new TestElement("div", { attributes: ["data-pageprobe-ui"] });
-  const visorChild = new TestElement("span");
-  link(visorOverlay, visorChild);
-  link(dom.body, host, visorOverlay);
+  const annotectOverlay = new TestElement("div", { attributes: ["data-annotect-ui"] });
+  const annotectChild = new TestElement("span");
+  link(annotectOverlay, annotectChild);
+  link(dom.body, host, annotectOverlay);
 
   let hoverRuns = 0;
   let layerRuns = 0;
@@ -267,13 +267,13 @@ test("shared geometry scheduler batches updates, tracks shadow roots, avoids idl
   assert.equal(layerRuns, 1);
   assert.equal(dom.rafQueue.length, 0);
 
-  // Mutations and events inside Visor UI do not schedule rescans.
+  // Mutations and events inside Annotect UI do not schedule rescans.
   dom.mutationObservers[0].trigger([
-    { type: "attributes", target: visorChild, addedNodes: [], removedNodes: [] },
-    { type: "childList", target: dom.body, addedNodes: [visorOverlay], removedNodes: [] },
+    { type: "attributes", target: annotectChild, addedNodes: [], removedNodes: [] },
+    { type: "childList", target: dom.body, addedNodes: [annotectOverlay], removedNodes: [] },
   ]);
-  dom.emitWindow("scroll", { target: visorChild });
-  dom.resizeObservers[0].trigger(visorOverlay);
+  dom.emitWindow("scroll", { target: annotectChild });
+  dom.resizeObservers[0].trigger(annotectOverlay);
   assert.equal(dom.rafQueue.length, 0);
 
   // Host mutations DO schedule one batched update.
