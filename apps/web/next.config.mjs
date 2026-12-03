@@ -5,12 +5,6 @@ import createMDX from "@next/mdx";
 const nextConfig = {
   agentRules: false,
   pageExtensions: ["ts", "tsx", "js", "jsx", "mdx"],
-  async headers() {
-    return [{
-      source: "/showcase",
-      headers: [{ key: "Content-Security-Policy", value: "sandbox allow-scripts allow-downloads allow-forms; form-action 'none'" }],
-    }];
-  },
 };
 
 const codeTheme = {

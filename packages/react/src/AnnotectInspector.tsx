@@ -827,12 +827,14 @@ function ActiveInspector({
 
   return (
     <GeometrySchedulerProvider onError={onError}>
-      {isInspecting && (
-        <HoverInspector hiddenTargets={hiddenTargets} paused={marquee !== null || (draft !== null && keyboardTarget !== null)}
-          appearance={appearance} showOutline={preferences.showOutline} showTooltip={preferences.showTooltip}
-          contextDetail={preferences.contextDetail}
-          keyboardTarget={keyboardTarget} pointerTarget={pointerTarget} onPointerMove={clearKeyboardTarget} />
-      )}
+      <AnimatePresence>
+        {isInspecting && (
+          <HoverInspector key="hover-inspector" hiddenTargets={hiddenTargets} paused={marquee !== null || (draft !== null && keyboardTarget !== null)}
+            appearance={appearance} showOutline={preferences.showOutline} showTooltip={preferences.showTooltip}
+            contextDetail={preferences.contextDetail}
+            keyboardTarget={keyboardTarget} pointerTarget={pointerTarget} onPointerMove={clearKeyboardTarget} />
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {/* Keep saved overlays current while the inner editor animates out. */}
         {isInspecting && (

@@ -1,11 +1,7 @@
-// Inline the dashboard styles so the sandboxed frame can render them without a stylesheet request.
 export const dashboardStyles = `
   .sample-dashboard {
-    position: fixed;
-    inset: 0;
-    overflow-y: auto;
     box-sizing: border-box;
-    padding: clamp(1rem, 5vw, 2rem) clamp(1rem, 5vw, 2rem) 6rem;
+    padding: clamp(1rem, 5vw, 2rem) clamp(1rem, 5vw, 2rem);
     color-scheme: dark;
     color: #ededed;
     background: #0c0c0c;
@@ -13,6 +9,7 @@ export const dashboardStyles = `
   }
 
   .sample-dashboard-content {
+    --showcase-duration: 2.6s;
     max-width: 34rem;
     margin-inline: auto;
   }
@@ -26,7 +23,7 @@ export const dashboardStyles = `
     margin-block-end: 1rem;
   }
 
-  .sample-dashboard-header h1 {
+  .sample-dashboard-header h3 {
     margin: 0;
     font-size: 1.25rem;
     font-weight: 650;
@@ -79,6 +76,40 @@ export const dashboardStyles = `
     color: #93e3cd;
   }
 
+  .sample-dashboard-status-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .sample-dashboard-task[data-selecting="true"] .sample-dashboard-status {
+    animation: sample-dashboard-select var(--showcase-duration) both;
+  }
+
+  .sample-dashboard-cursor {
+    position: absolute;
+    z-index: 1;
+    top: 55%;
+    left: 55%;
+    display: inline-flex;
+    color: #dfbaff;
+    filter: drop-shadow(0 2px 3px #000);
+    pointer-events: none;
+    animation: sample-dashboard-pick var(--showcase-duration) ease-in-out both;
+  }
+
+  @keyframes sample-dashboard-pick {
+    0% { opacity: 0; transform: translate(-4rem, 3rem); }
+    16% { opacity: 1; }
+    46%, 80% { opacity: 1; transform: translate(0, 0); }
+    55% { transform: scale(0.8); }
+    100% { opacity: 0; transform: translate(0, 0); }
+  }
+
+  @keyframes sample-dashboard-select {
+    0%, 50% { box-shadow: 0 0 0 0 transparent; }
+    57%, 100% { box-shadow: 0 0 0 2px #dfbaff; }
+  }
+
   .sample-dashboard-activity {
     display: flex;
     flex-wrap: wrap;
@@ -102,14 +133,6 @@ export const dashboardStyles = `
     background: #93e3cd;
   }
 
-  .sample-dashboard-indicator[data-playing="true"] {
-    animation: sample-dashboard-pulse 1.5s ease-in-out infinite alternate;
-  }
-
-  @keyframes sample-dashboard-pulse {
-    to { opacity: 0.35; }
-  }
-
   .sample-dashboard-animation-button {
     min-height: 2.75rem;
     padding-inline: 0.75rem;
@@ -122,7 +145,7 @@ export const dashboardStyles = `
   }
 
   .sample-dashboard-animation-button:hover,
-  .sample-dashboard-animation-button[aria-pressed="true"] {
+  .sample-dashboard-animation-button[aria-disabled="true"] {
     background: #292929;
   }
 
@@ -131,14 +154,8 @@ export const dashboardStyles = `
     outline-offset: 2px;
   }
 
-  .sample-dashboard-motion-note {
-    display: none;
-    color: #a3a3a3;
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .sample-dashboard-activity { display: none; }
-    .sample-dashboard-indicator { animation: none; }
-    .sample-dashboard-motion-note { display: block; }
+    .sample-dashboard-content { --showcase-duration: 1ms; }
+    .sample-dashboard-cursor { visibility: hidden; }
   }
 `;

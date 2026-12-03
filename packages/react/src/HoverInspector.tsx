@@ -1,6 +1,6 @@
 import { ScanIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import { memo, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { InspectionOutline } from "./InspectionOutline.js";
@@ -23,6 +23,14 @@ function compact(values: string[]) {
   return top === right ? top : [top, right].join(" ");
 }
 
+function resolveCornerRadius(radius: string, rect: DOMRect) {
+  const [horizontal, vertical = horizontal] = radius.match(/calc\([^)]*\)|\S+/g) ?? ["0px"];
+  const resolve = (value: string, size: number) => /^-?[\d.]+%$/.test(value)
+    ? `${parseFloat(value) * size / 100}px`
+    : value;
+  return `${resolve(horizontal, rect.width)} ${resolve(vertical, rect.height)}`;
+}
+
 function readElement(element: Element, contextDetail: ContextDetailLevel = "standard") {
   const rect = element.getBoundingClientRect();
   const css = getComputedStyle(element);
@@ -30,6 +38,9 @@ function readElement(element: Element, contextDetail: ContextDetailLevel = "stan
   const padding = sides.map((side) => css.getPropertyValue("padding-" + side));
   const margin = sides.map((side) => css.getPropertyValue("margin-" + side));
   const radius = css.borderRadius;
+  // Match the outline's 4px fallback when the target has square corners.
+  const corners = [css.borderTopLeftRadius, css.borderTopRightRadius, css.borderBottomRightRadius, css.borderBottomLeftRadius]
+    .map((corner) => resolveCornerRadius(radius === "0px" ? "4px" : corner, rect));
 
   const properties = contextDetail === "compact"
     ? ""
@@ -42,7 +53,7 @@ function readElement(element: Element, contextDetail: ContextDetailLevel = "stan
       ].filter(Boolean).join(" · ");
 
   return {
-    element, rect, properties, radius,
+    element, rect, properties, radius, corners,
     viewportWidth: document.documentElement.clientWidth,
     viewportHeight: document.documentElement.clientHeight,
     clip: scrollClip(element, css.position),
@@ -122,17 +133,22 @@ export function HoverInspector({ hiddenTargets, paused, appearance, showOutline,
   onPointerMove: () => void;
 }) {
   const reduceMotion = useReducedMotion();
-  const [frame, setFrame] = useState<ReturnType<typeof readElement> | null>(null);
+  const isPresent = useIsPresent();
+  const [frame, setFrame] = useState<(ReturnType<typeof readElement> & { move: boolean }) | null>(null);
   const [tooltipNode, setTooltipNode] = useState<HTMLDivElement | null>(null);
   const cursor = useRef<(Point & { eventTarget: Element | null }) | null>(null);
   const scheduler = useGeometryScheduler();
 
   useLayoutEffect(() => {
+    if (!isPresent) return;
     let target: Element | null = null;
     let lastFrame: ReturnType<typeof readElement> | null | undefined;
     let subscription: ReturnType<typeof scheduler.subscribe> | null = null;
+    let followsInput = Boolean(keyboardTarget);
 
     function refresh() {
+      const move = followsInput;
+      followsInput = false;
       const point = cursor.current;
       const next = keyboardTarget?.isConnected ? keyboardTarget : (
         point && inspectionTargetAtPoint(point.x, point.y, point.eventTarget?.isConnected ? point.eventTarget : null)
@@ -153,8 +169,9 @@ export function HoverInspector({ hiddenTargets, paused, appearance, showOutline,
         lastFrame.clip.top === nextFrame.clip.top && lastFrame.clip.right === nextFrame.clip.right &&
         lastFrame.clip.bottom === nextFrame.clip.bottom && lastFrame.clip.left === nextFrame.clip.left) return;
       if (lastFrame === nextFrame) return;
+      const targetChanged = nextFrame?.element !== lastFrame?.element;
       lastFrame = nextFrame;
-      setFrame(nextFrame);
+      setFrame(nextFrame && { ...nextFrame, move: move && targetChanged });
     }
 
     subscription = scheduler.subscribe(refresh);
@@ -164,7 +181,10 @@ export function HoverInspector({ hiddenTargets, paused, appearance, showOutline,
       const eventTarget = inspectionTargetFromEvent(event);
       cursor.current = { x: event.clientX, y: event.clientY, eventTarget };
       if (keyboardTarget) onPointerMove();
-      if (eventTarget !== target || eventTarget?.shadowRoot) scheduler.schedule();
+      if (eventTarget !== target || eventTarget?.shadowRoot) {
+        followsInput = true;
+        scheduler.schedule();
+      }
     }
 
     function leave(event: PointerEvent) {
@@ -182,7 +202,7 @@ export function HoverInspector({ hiddenTargets, paused, appearance, showOutline,
       document.removeEventListener("pointermove", move, true);
       document.removeEventListener("pointerout", leave, true);
     };
-  }, [contextDetail, keyboardTarget, onPointerMove, pointerTarget, scheduler]);
+  }, [contextDetail, isPresent, keyboardTarget, onPointerMove, pointerTarget, scheduler]);
 
   const visibleFrame = frame && !paused && (keyboardTarget || !hiddenTargets.has(frame.element)) ? frame : null;
   const visibleRect = visibleFrame ? visibleBounds(visibleFrame.rect, visibleFrame.clip) : null;
@@ -199,33 +219,32 @@ export function HoverInspector({ hiddenTargets, paused, appearance, showOutline,
 
   return (
     <>
-      {cursorStyle}
+      {isPresent && cursorStyle}
       <ShadowOverlay appearance={appearance} ariaHidden styles={isolatedHoverStyles}>
         <div className="pp-hover-inspector" data-annotect-ui="" {...appearance} aria-hidden="true" dir="ltr">
-          {visibleFrame && (
-            <>
-              {showOutline && (
-                <InspectionOutline
-                  bounds={visibleFrame.rect}
-                  clip={visibleFrame.clip}
-                  radius={visibleFrame.radius}
-                />
-              )}
-              {showTooltip && isTargetVisible && (
-                <motion.div className="pp-hover-tooltip" ref={setTooltipNode}
-                  initial={reduceMotion ? false : { opacity: 0.88 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: reduceMotion ? 0 : 0.12 }}
-                >
-                  <LayerDetails
-                    tag={visibleFrame.element.localName}
-                    selector={visibleFrame.selector}
-                    dimensions={visibleFrame.dimensions}
-                    properties={visibleFrame.properties}
-                  />
-                </motion.div>
-              )}
-            </>
+          <AnimatePresence propagate>
+            {visibleFrame && showOutline && (
+              <InspectionOutline
+                key="hover-outline"
+                bounds={visibleFrame.rect}
+                clip={visibleFrame.clip}
+                hover={{ move: visibleFrame.move, corners: visibleFrame.corners }}
+              />
+            )}
+          </AnimatePresence>
+          {visibleFrame && showTooltip && isTargetVisible && isPresent && (
+            <motion.div className="pp-hover-tooltip" ref={setTooltipNode}
+              initial={reduceMotion ? false : { opacity: 0.88 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: reduceMotion ? 0 : 0.12 }}
+            >
+              <LayerDetails
+                tag={visibleFrame.element.localName}
+                selector={visibleFrame.selector}
+                dimensions={visibleFrame.dimensions}
+                properties={visibleFrame.properties}
+              />
+            </motion.div>
           )}
         </div>
       </ShadowOverlay>

@@ -1,4 +1,4 @@
-const repositoryUrl = "https://github.com/codezenashish/visor";
+export const repositoryUrl = "https://github.com/codezenashish/visor";
 const sourceUrl = `${repositoryUrl}/blob/main`;
 
 export interface DocsLink {
@@ -19,5 +19,4 @@ export const docsSections: readonly DocsLink[] = [
 export const docsResources = [
   { label: "Changelog", href: "/changelog" },
   { label: "Roadmap", href: `${sourceUrl}/docs/ROADMAP.md` },
-  { label: "GitHub", href: repositoryUrl },
 ];

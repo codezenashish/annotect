@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, GithubIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useRef, useState } from "react";
-import { docsResources, docsSections } from "@/lib/docs-navigation";
+import { docsResources, docsSections, repositoryUrl } from "@/lib/docs-navigation";
 import { cn } from "@/lib/utils";
 
 const linkClass = "flex min-h-11 items-center rounded-sm py-1 text-sm leading-snug text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=location]:font-semibold aria-[current=location]:text-primary md:min-h-8";
+const footerLinkClass = "inline-flex min-h-11 items-center rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:min-h-8";
 
 export function Sidebar({ activeId }: { activeId: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -58,6 +59,15 @@ export function Sidebar({ activeId }: { activeId: string }) {
               <li key={label}><a href={href} className={linkClass}>{label}</a></li>
             ))}
           </ul>
+        </div>
+        <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+          <a href="https://www.npmjs.com/package/annotect" aria-label="Annotect on npm" className={cn(footerLinkClass, "underline decoration-dotted underline-offset-4")}>
+            npm
+          </a>
+          <span aria-hidden="true">·</span>
+          <a href={repositoryUrl} aria-label="Visor on GitHub" className={cn(footerLinkClass, "min-w-11 justify-center md:min-w-6")}>
+            <HugeiconsIcon icon={GithubIcon} size={18} aria-hidden="true" />
+          </a>
         </div>
       </nav>
     </aside>
